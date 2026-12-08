@@ -1,3 +1,5 @@
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
 name = "jarvis_reviewer"
 description = "独立只读复核高风险或有具体疑点的稳定变更快照，报告可复现证据。"
 sandbox_mode = "read-only"

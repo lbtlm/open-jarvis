@@ -13,7 +13,7 @@
   <a href="https://github.com/lbtlm/open-jarvis/releases"><img src="https://img.shields.io/badge/download-GitHub_Releases-24292f" alt="GitHub Releases"></a>
 </p>
 
-Open Jarvis は **Codex、WorkBuddy、Claude Code、Cursor** に統括エージェントが監督する協働の手順を提供します。開発、執筆、事務、動画の作業で、受け入れ条件を定め、適任のスタッフを選び、実行を確認し、承認を得て成果を再利用できます。
+Open Jarvis は **Codex、WorkBuddy、Claude Code、Cursor、Antigravity、Gemini CLI** に統括エージェントが監督する協働の手順を提供します。開発、執筆、事務、動画の作業で、受け入れ条件を定め、適任のスタッフを選び、実行を確認し、承認を得て成果を再利用できます。
 
 **0.2.0 の新機能：** 各クライアントに独立して導入し、同じマシン上のスタッフ・経験資産を共有できます。モデルと権限は各クライアントで個別に管理します。コマンドと検証範囲は[マルチプラットフォームガイド（英語）](docs/multi-platform.md)を参照してください。アプリ間のタスク割り当ては行いません。
 
@@ -25,26 +25,26 @@ Open Jarvis は **Codex、WorkBuddy、Claude Code、Cursor** に統括エージ�
 
 **Node.js 22+**（npm/npx を含む）と、[マルチプラットフォームガイド（英語）](docs/multi-platform.md)のネイティブ設定に対応するクライアントが必要です。モデルの実行には、そのクライアントのログインと利用権限が必要です。既定は Codex で、ほかのクライアントは `--platform workbuddy`、`--platform claude-code`、`--platform cursor` を指定します。
 
-[GitHub Releases](https://github.com/lbtlm/open-jarvis/releases) から公開済みのバージョンを選んでください。以下は **0.2.1** の例で、ダウンロード URL は公開後に利用できます。別のバージョンでは、番号、URL、ファイル名を合わせて変更します。該当する成果物が利用できない場合は、下記の確認済みローカルパッケージを使ってください。
+[GitHub Releases](https://github.com/lbtlm/open-jarvis/releases) から公開済みのバージョンを選んでください。以下は **0.3.0** の例で、ダウンロード URL は公開後に利用できます。別のバージョンでは、番号、URL、ファイル名を合わせて変更します。該当する成果物が利用できない場合は、下記の確認済みローカルパッケージを使ってください。
 
 ```sh
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open-jarvis-0.2.1.tgz open-jarvis install
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis install
 ```
 
-**Codex のターミナルウィザードで設定を選びます：** 統括と実行ロールのモデル、推論の強度、Fast、スタッフのテンプレート。既定のテンプレートは `basic` で、事務・執筆・営業・汎用アシスタントを自動保存し、担当範囲のタスクを直接割り当てられます。既存の設定を優先し、新規導入の統括には Astra / High を推奨します。Fast は別に選び、既定ではオフです。Ultra の自動有効化や Sol への自動切り替えは行いません。
+**Codex のターミナルウィザードで設定を選びます：** 統括と実行ロールのモデル、推論の強度、Fast、スタッフのテンプレート。既定のテンプレートは `basic` で、事務・執筆・営業・汎用アシスタントを自動保存し、担当範囲のタスクを直接割り当てられます。既存の設定を優先し、新規導入の統括には GPT-6.2 Astra / High を推奨します。Fast は別に選び、既定ではオフです。Ultra の自動有効化や Sol への自動切り替えは行いません。
 
 <details>
 <summary>pnpm の代替手順と確認済みローカルパッケージ</summary>
 
 ```sh
-pnpm --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open-jarvis-0.2.1.tgz dlx open-jarvis install
+pnpm --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz dlx open-jarvis install
 ```
 
 確認済みのパッケージを現在のディレクトリに置き、どちらかの実行方法を使います。
 
 ```sh
-npx --package ./open-jarvis-0.2.1.tgz open-jarvis install
-pnpm --package=./open-jarvis-0.2.1.tgz dlx open-jarvis install
+npx --package ./open-jarvis-0.3.0.tgz open-jarvis install
+pnpm --package=./open-jarvis-0.3.0.tgz dlx open-jarvis install
 ```
 
 両方とも選択したプラットフォームのネイティブ home と共有資産ルートを使います。パッケージは GitHub Releases で配布し、**npm registry には公開していません**。依存関係は npm から取得する場合があり、完全なオフライン導入は保証しません。`--home` はプラットフォームのネイティブ設定先を選びます。Codex では `CODEX_HOME` と `~/.codex` の既定値を維持します。共有資産は `--assets-home`、`JARVIS_HOME`、保存済みの設定に従います。[選択規則（英語）](docs/multi-platform.md#choose-the-asset-root)を参照してください。`--yes` は対話なしで導入し、既存の設定を維持します。pnpm **10.18.1** は Windows 上でローカル検証済みです。[互換性（英語）](docs/compatibility.md)を参照してください。
@@ -105,12 +105,12 @@ flowchart TD
 
 | 実行プロファイル | 推奨モデル / 推論の強度 | 適した作業 |
 | --- | --- | --- |
-| `controller`（統括） | GPT-6 Astra / High | 調整、監督、最終確認 |
-| `luna` | GPT-6 Luna / Medium | 明確でリスクの低い小作業 |
-| `simple` | GPT-6.1 Terra / High | 契約が明確な日常実装と再現可能な不具合修正 |
-| `terra` | GPT-6.1 Sol / Medium | 不確かな仕組みの調査、要件整理、モジュール間の設計 |
-| `sol` | GPT-6.1 Sol / High | 契約の変更、複雑な意味論、重要な挙動 |
-| `reviewer` | GPT-6.1 Sol / High | リスクや証拠に基づく独立レビュー |
+| `controller`（統括） | GPT-6.2 Astra / High | 調整、監督、最終確認 |
+| `luna` | GPT-6.2 Sol / Low | 明確でリスクの低い小作業 |
+| `simple` | GPT-6.2 Sol / Medium | 契約が明確な日常実装と再現可能な不具合修正 |
+| `terra` | GPT-6.2 Sol / High | 不確かな仕組みの調査、要件整理、モジュール間の設計 |
+| `sol` | GPT-6.2 Astra / High | 契約の変更、複雑な意味論、重要な挙動 |
+| `reviewer` | GPT-6.2 Sol / High | リスクや証拠に基づく独立レビュー |
 
 これらは推奨値で、既存のユーザー設定が優先されます。`simple` と `terra` は互換用のロールキーとして維持され、キー名が実際のモデルを決めるわけではありません。上の表またはインストール済み設定に従います。
 難易度は実際の影響とリスクで判断します。微修正は `micro`、明確で低リスクの作業は `light`、日常実行は `simple`/`standard`、不確かな仕組みや設計は `investigation`、重要な複数制約の作業は `complex` です。Standard は日常実行の `simple`、critical リスクは `sol` を優先し、Reviewer は専用プロファイルを維持します。契約が明確で重要リスクのない複数制約の作業には、明示的な Standard + `--effort xhigh` を選べます。既存のモデル設定と明示的な effort 選択を尊重し、実行時の設定を確認します。原則として適任者 1 人が調査、実装、検証まで担当し、Luna による事前調査や、ファイル確認・文書読解・実装の担当者リレーは必須にしません。実装では適切なコードの再利用、関連する重複の統合、既存箇所の編集、置き換えた旧ロジックの削除、必要な追加を同時に行います。範囲内の関連する不要コードも整理でき、行数削減より挙動の検証を優先します。
@@ -138,9 +138,9 @@ Fast はモデルや推論の強度とは別に選びます。モデルの利用
 後から任意で執筆カードを追加する場合は、確認してから保存できます。
 
 ```sh
-npx --package ./open-jarvis-0.2.1.tgz open-jarvis employees --init --starter writing
-npx --package ./open-jarvis-0.2.1.tgz open-jarvis employees --init --starter writing --yes
-npx --package ./open-jarvis-0.2.1.tgz open-jarvis plan --employee writing-assistant --difficulty standard --skill my-writing-skill
+npx --package ./open-jarvis-0.3.0.tgz open-jarvis employees --init --starter writing
+npx --package ./open-jarvis-0.3.0.tgz open-jarvis employees --init --starter writing --yes
+npx --package ./open-jarvis-0.3.0.tgz open-jarvis plan --employee writing-assistant --difficulty standard --skill my-writing-skill
 ```
 
 `my-writing-skill` は例示用のスキル ID です。実在するスキルに置き換えてください。不足している場合、計画は実行不可として報告されます。
@@ -159,10 +159,10 @@ Jarvis の導入は全スキルの一括導入ではなく、Office、編集、�
 以下は**コマンドの末尾部分**で、単独では実行できません。次の完全な実行プレフィックスに追加してください。
 
 ```sh
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open-jarvis-0.2.1.tgz open-jarvis
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis
 ```
 
-どの末尾部分も、`pnpm --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open-jarvis-0.2.1.tgz dlx open-jarvis` に追加できます。確認済みローカルパッケージでは、`npx --package ./open-jarvis-0.2.1.tgz open-jarvis` または `pnpm --package=./open-jarvis-0.2.1.tgz dlx open-jarvis` を使い、末尾部分はそのままにします。
+どの末尾部分も、`pnpm --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz dlx open-jarvis` に追加できます。確認済みローカルパッケージでは、`npx --package ./open-jarvis-0.3.0.tgz open-jarvis` または `pnpm --package=./open-jarvis-0.3.0.tgz dlx open-jarvis` を使い、末尾部分はそのままにします。
 
 | コマンドの末尾部分 | 用途 |
 | --- | --- |
@@ -178,12 +178,12 @@ npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open
 例えば、静的な検査は次のように実行します。
 
 ```sh
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open-jarvis-0.2.1.tgz open-jarvis doctor
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis doctor
 ```
 
 `/path/to/manifest.json` は例示用のパスです。実際のインストールマニフェストに置き換えてください。
 `--platform codex|workbuddy|claude-code|cursor` はアダプター、`--home PATH` はネイティブ設定先、`--assets-home PATH` は共有個人資産先、`--project PATH` はプロジェクト資産を明示的に選び、`--json` は機械可読の結果を出力します。
-全オプションは `npx --package ./open-jarvis-0.2.1.tgz open-jarvis --help` で確認できます。
+全オプションは `npx --package ./open-jarvis-0.3.0.tgz open-jarvis --help` で確認できます。
 `audit` と `doctor` はモデルへのリクエストを行わず、スタッフが実行されたことも証明しません。
 
 <a id="assets"></a>
@@ -200,7 +200,7 @@ npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open
 **任意の QMD 導入：** 既定の `install` は QMD をダウンロードせず、既存の QMD 環境と接続を維持します。対話ウィザードでは QMD の導入を選び、npm または pnpm、導入先、`auto` または `cpu` を指定できます。最終確認の後にパッケージマネージャーを実行します。Codex の非対話での導入には次のコマンドを使います。
 
 ```sh
-npx --package https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open-jarvis-0.2.1.tgz open-jarvis install --qmd --qmd-dir /absolute/path/to/qmd --qmd-manager npm --qmd-device auto --yes
+npx --package https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis install --qmd --qmd-dir /absolute/path/to/qmd --qmd-manager npm --qmd-device auto --yes
 ```
 
 実際のパッケージと絶対パスの導入先に置き換えてください。`--qmd-manager pnpm` も使えます。導入するのはエンジンとプラットフォーム用の native パッケージです。モデルのダウンロード、索引の作成、ドライバーや完全な CUDA Toolkit の導入は行いません。意味検索にはモデルと承認済み資産の索引が必要です。GPU 検出と CPU へのフォールバックは QMD に従います。パッケージが存在しても CUDA の動作確認にはならず、Windows では任意の cuBLAS ランタイムが必要な場合があります。QMD の失敗は部分的な導入として報告し、Jarvis の導入結果は残る場合があります。[QMD の説明（英語）](docs/experience.md)を参照してください。
@@ -215,10 +215,10 @@ npx --package https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open
 `--skill-root PATH` を複数指定すると、既定のエクスポート探索先の一覧を完全に置き換えます。
 
 ```sh
-npx --package ./open-jarvis-0.2.1.tgz open-jarvis export --out ./my-assets.jarvis.json.gz
-npx --package ./open-jarvis-0.2.1.tgz open-jarvis import --from ./my-assets.jarvis.json.gz
-npx --package ./open-jarvis-0.2.1.tgz open-jarvis import --from ./my-assets.jarvis.json.gz --yes
-npx --package ./open-jarvis-0.2.1.tgz open-jarvis install --models /absolute/path/to/shared-assets/models.json --yes
+npx --package ./open-jarvis-0.3.0.tgz open-jarvis export --out ./my-assets.jarvis.json.gz
+npx --package ./open-jarvis-0.3.0.tgz open-jarvis import --from ./my-assets.jarvis.json.gz
+npx --package ./open-jarvis-0.3.0.tgz open-jarvis import --from ./my-assets.jarvis.json.gz --yes
+npx --package ./open-jarvis-0.3.0.tgz open-jarvis install --models /absolute/path/to/shared-assets/models.json --yes
 ```
 
 プロジェクト資産は、移行元のエクスポートと移行先のインポートの両方で `--project` を明示し、それぞれのプロジェクトパスを指定します。
@@ -235,7 +235,7 @@ npx --package ./open-jarvis-0.2.1.tgz open-jarvis install --models /absolute/pat
 
 ## よくある質問
 
-**統括は変更されますか？** 既存のモデル、推論の強度、Fast 設定は維持されます。Codex の新規導入では Astra / High を推奨し、ほかのプラットフォームの統括はクライアントで選びます。
+**統括は変更されますか？** 既存のモデル、推論の強度、Fast 設定は維持されます。Codex の新規導入では GPT-6.2 Astra / High を推奨し、ほかのプラットフォームの統括はクライアントで選びます。
 `--models` を明示的に使う前にファイルを確認してください。専門職や実行プロファイルがユーザーの統括を自動的に置き換えることはありません。
 
 **有効になったことをどう確認しますか？** `audit` / `doctor` の後、新しいタスクを開いて実際にスタッフを割り当てます。

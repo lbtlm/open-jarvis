@@ -9,6 +9,8 @@ The current main agent owns routing, supervision, integration, and final accepta
 
 Read [platform.md](references/platform.md) and the local `../../jarvis-platform.json` before resolving personal assets or native execution settings. The binding records this installation's shared asset home and platform; `$JARVIS_HOME` below means that resolved root, not an assumed environment variable. Read the instruction file named by that binding. Client-specific models, effort, speed and permission settings stay local to the platform. Logical execution lanes are settings, not employees. Inherit installed user choices; never substitute unavailable models or silently convert controls between platforms. A configured profile and a plan are not runtime proof.
 
+On Antigravity use only `jarvis-orchestrator-antigravity` and its Antigravity binding; on Gemini CLI use only `jarvis-orchestrator-gemini` and its Gemini CLI binding. The installer derives both from this common source. Shared discovery directories and legacy plugins can expose other copies: ignore a skill or conditional instruction block for another client, and reconcile conflicting legacy Jarvis rules before live dispatch. Never infer the current client from a skill's discovery location alone.
+
 ## One entry across domains
 
 Apply the same routing before non-Direct execution whether the request arrives as plain text, an invoked skill, a resumed task or an explicitly requested separate task. User instructions and applicable project rules take precedence. Do not modify third-party skills to insert Jarvis everywhere: their methods compose with this entrypoint.

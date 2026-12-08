@@ -62,11 +62,11 @@ try {
   await rpc('initialize', { clientInfo: { name: 'open-jarvis-check', version: '0.1.0' } });
   child.stdin.write('{"method":"initialized"}\n');
   const { config } = await rpc('config/read', { includeLayers: false, cwd: scratch });
-  assert.equal(config.model, 'gpt-6-astra');
+  assert.equal(config.model, 'gpt-6.2-astra');
   assert.equal(config.model_reasoning_effort, 'high');
   assert.equal(config.agents.enabled, true);
-  assert.equal(config.agents.default_subagent_model, 'gpt-6.1-sol');
-  assert.equal(config.agents.default_subagent_reasoning_effort, 'medium');
+  assert.equal(config.agents.default_subagent_model, 'gpt-6.2-sol');
+  assert.equal(config.agents.default_subagent_reasoning_effort, 'high');
   assert.equal(config.agents.max_concurrent_threads_per_session, 3);
   if (values.fast) assert.equal(config.service_tier, values.fast === 'on' ? 'fast' : 'default');
   console.log(JSON.stringify({ status: 'PASS', version, model: config.model,

@@ -501,7 +501,7 @@ test('symlink or junction targets are refused', () => {
   mkdirSync(outside);
   symlinkSync(outside, join(home, 'agents'), process.platform === 'win32' ? 'junction' : 'dir');
   assert.throws(() => audit({ home }), /symlink or junction/);
-  assert.deepEqual(defaultModels.reviewer, { model: 'gpt-6.1-sol', effort: 'high' });
+  assert.deepEqual(defaultModels.reviewer, { model: 'gpt-6.2-sol', effort: 'high' });
 });
 
 

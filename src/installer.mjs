@@ -163,10 +163,12 @@ function protectBackupDirectory(path) {
 
 
 
-function patchInstructions(original, adapter = platformAdapter(), assetsHome) {
+function patchInstructions(original, adapter = platformAdapter(), assetsHome, home) {
   let text = decode(original);
   let block = readFileSync(join(PAYLOAD, 'AGENTS.block.md'), 'utf8').replace(/^\uFEFF/, '').trim();
-  if (assetsHome) block = block.replace(END, `\nJarvis platform: ${adapter.id}. Shared asset home: ${JSON.stringify(assetsHome)}. Read the local jarvis-platform.json and skills/jarvis-orchestrator/references/platform.md for native settings.\n${END}`);
+  block = block.replaceAll('skills/jarvis-orchestrator', `skills/${adapter.skillName}`);
+  if (['antigravity', 'gemini-cli'].includes(adapter.id)) block = block.replace('## Jarvis 通用协作', `## Jarvis 通用协作\n\nThis binding applies only inside ${adapter.id}. Other clients must ignore this block and use their own installation binding. Skill: ${JSON.stringify(join(home, 'skills', adapter.skillName, 'SKILL.md'))}. Binding: ${JSON.stringify(join(home, 'jarvis-platform.json'))}.`);
+  if (assetsHome) block = block.replace(END, `\nJarvis platform: ${adapter.id}. Shared asset home: ${JSON.stringify(assetsHome)}. Read the local jarvis-platform.json and ${adapter.skillPath('skills/jarvis-orchestrator/references/platform.md')} for native settings.\n${END}`);
   const starts = text.split(START).length - 1;
   const ends = text.split(END).length - 1;
   if (starts !== ends || starts > 1) fail('Malformed Jarvis markers; refusing instructions merge.');
@@ -179,6 +181,26 @@ function patchInstructions(original, adapter = platformAdapter(), assetsHome) {
     text = `${text.trimEnd()}${text.trimEnd() ? '\n\n' : ''}${block}\n`;
   }
   return encodeLike(original, text);
+}
+
+function canRebindInstructions(home, adapter, assetsHome, prior, before, relativePath) {
+  if (relativePath !== adapter.instructions || !prior.owned.has(relativePath)) return false;
+  const bindingHash = prior.owned.get('jarvis-platform.json');
+  if (!bindingHash) return false;
+  const bindingPath = targetPath(home, 'jarvis-platform.json');
+  assertNoLinks(home, bindingPath);
+  if (!existsSync(bindingPath)) return false;
+  const raw = readFileSync(bindingPath);
+  if (hash(raw) !== bindingHash) return false;
+  try {
+    const saved = JSON.parse(decode(raw));
+    if (saved.platform !== adapter.id || saved.instructions !== adapter.instructions
+      || typeof saved.assetsHome !== 'string' || !isAbsolute(saved.assetsHome)
+      || saved.assetsHome === assetsHome) return false;
+    // This package must recognize every byte inside the existing block. Only
+    // the asset binding changes; skill-dock/user content outside it is retained.
+    return before.equals(patchInstructions(before, adapter, saved.assetsHome, home));
+  } catch { return false; }
 }
 
 
@@ -207,7 +229,7 @@ function desiredFiles(home, models, controllerEffortExplicit, prior, adapter, as
     const before = existsSync(target) ? readFileSync(target) : Buffer.alloc(0);
     files.set(aggregate, aggregate === 'config.toml'
       ? patchConfig(before, models, controllerEffortExplicit)
-      : patchInstructions(before, adapter, assetsHome));
+      : patchInstructions(before, adapter, assetsHome, home));
   }
   for (const key of ROLE_KEYS) {
     const relativePath = adapter.rolePath(key);
@@ -222,15 +244,18 @@ function desiredFiles(home, models, controllerEffortExplicit, prior, adapter, as
     files.set(relativePath, rendered);
   }
   for (const relativePath of walkFiles(join(PAYLOAD, 'skills', 'jarvis-orchestrator'), 'skills/jarvis-orchestrator')) {
-    files.set(relativePath, readFileSync(join(PAYLOAD, ...relativePath.split('/'))));
+    let content = readFileSync(join(PAYLOAD, ...relativePath.split('/')));
+    if (relativePath.endsWith('/SKILL.md') && adapter.skillName !== 'jarvis-orchestrator') content = Buffer.from(decode(content).replace('name: jarvis-orchestrator', `name: ${adapter.skillName}`));
+    files.set(adapter.skillPath(relativePath), content);
   }
-  if (!files.has('skills/jarvis-orchestrator/SKILL.md')) fail('Payload is missing the orchestration skill.');
+  if (!files.has(adapter.skillPath('skills/jarvis-orchestrator/SKILL.md'))) fail('Payload is missing the orchestration skill.');
   files.set('jarvis-platform.json', Buffer.from(`${JSON.stringify({ version: 1, platform: adapter.id, assetsHome, instructions: adapter.instructions, capabilities: adapter.capabilities }, null, 2)}\n`));
   return { files, reviewerSnapshot };
 }
 
 function managedPaths(adapter) {
   return new Set([...MANAGED_PATHS].filter(path => !['config.toml', 'AGENTS.md'].includes(path) && !path.startsWith('agents/'))
+    .map(path => adapter.skillPath(path))
     .concat(adapter.id === 'codex' ? ['config.toml', adapter.instructions] : [adapter.instructions], ROLE_KEYS.map(key => adapter.rolePath(key))));
 }
 
@@ -376,7 +401,7 @@ function plan(options) {
     const aggregate = relativePath === 'config.toml' || relativePath === adapter.instructions;
     const preservedReviewer = relativePath === 'agents/jarvis_reviewer.toml' && reviewerApprovalPolicy === 'never';
     if (before !== null && hash(before) !== priorHash && !preservedReviewer) {
-      if (aggregate && prior.owned.size) fail(`Modified aggregate file needs manual merge: ${relativePath}`);
+      if (aggregate && prior.owned.size && !canRebindInstructions(home, adapter, assetsHome, prior, before, relativePath)) fail(`Modified aggregate file needs manual merge: ${relativePath}`);
       if (!aggregate) fail(`Existing different file needs manual merge: ${relativePath}`);
     }
     changes.push({ relativePath, target, before, content, beforeMode: before === null ? null : fileMode(target), afterMode: before === null ? (relativePath === 'config.toml' ? 0o600 : 0o644) : fileMode(target) });

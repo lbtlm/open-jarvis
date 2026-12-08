@@ -1,3 +1,5 @@
+model = "gpt-6.2-sol"
+model_reasoning_effort = "low"
 name = "jarvis_luna"
 description = "执行目标、位置、模式和验收都明确的 Micro/Light 低风险窄范围任务。"
 developer_instructions = """

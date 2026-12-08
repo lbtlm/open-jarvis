@@ -35,6 +35,10 @@ Options:
   --employee ID              Saved employee for plan
   --difficulty LEVEL         micro|light|simple|standard|investigation|complex
   --effort LEVEL             Task effort override for plan; defaults to installed effort
+  --prompt TEXT              Complete owned scope/context/acceptance for native plan calls
+  --model MODEL              Antigravity dynamic tier: inherit|flash_lite|flash|pro (plan)
+  --workspace MODE           Antigravity inherit|branch|share (plan; default inherit)
+  --type-name NAME           Antigravity self|research|browser or custom definition name
   --risk LEVEL               normal|critical (critical selects Complex and requests review)
   --skill ID                 Local task skill; card or temporary binding (repeatable)
   --experience SCOPE:ID[@SHA256]  Select current approved experience for plan (repeatable)
@@ -49,7 +53,7 @@ Options:
   --out FILE                 New export archive; never overwritten
   --from FILE                Archive to import; preview unless --yes
   --skill-root PATH          Replace default export roots (repeatable)
-  --platform NAME            codex (default), workbuddy, claude-code or cursor
+  --platform NAME            codex (default)|workbuddy|claude-code|cursor|antigravity|gemini-cli
   --home PATH                Native platform home (Codex retains CODEX_HOME)
   --assets-home PATH         Shared employees/experience root (or JARVIS_HOME)
   --controller-effort LEVEL  Explicitly select the main reasoning effort
@@ -115,6 +119,7 @@ try {
       project: { type: 'string' }, query: { type: 'string' }, init: { type: 'boolean' },
       starter: { type: 'string' },
       employee: { type: 'string' }, difficulty: { type: 'string' }, effort: { type: 'string' }, risk: { type: 'string' },
+      prompt: { type: 'string' }, model: { type: 'string' }, workspace: { type: 'string' }, 'type-name': { type: 'string' },
       skill: { type: 'string', multiple: true }, out: { type: 'string' }, from: { type: 'string' },
       experience: { type: 'string', multiple: true }, format: { type: 'string' },
       id: { type: 'string' }, title: { type: 'string' }, scope: { type: 'string' }, ref: { type: 'string' },
@@ -163,7 +168,7 @@ try {
     }
     if (command !== 'install' && values.interactive) throw new Error('--interactive is only valid for install.');
     if (values.yes && !['install', 'import', 'employees'].includes(command) && !(experienceCommand && positionals[1] === 'approve')) throw new Error('--yes is only valid for install, import, employees --init or experience approve.');
-    const allowed = {project:['employees','plan','export','import','experience'],query:['employees','experience'],init:['employees'],employee:['plan'],difficulty:['plan'],effort:['plan'],risk:['plan'],skill:['plan'],experience:['plan'],format:['plan'],out:['export','experience'],from:['import','experience'],'skill-root':['export'],id:['experience'],title:['experience'],scope:['experience'],ref:['experience'],tag:['experience'],contributor:['experience'],'source-sha256':['experience'],'expected-sha256':['experience']};
+    const allowed = {prompt:['plan'],model:['plan'],workspace:['plan'],'type-name':['plan'],project:['employees','plan','export','import','experience'],query:['employees','experience'],init:['employees'],employee:['plan'],difficulty:['plan'],effort:['plan'],risk:['plan'],skill:['plan'],experience:['plan'],format:['plan'],out:['export','experience'],from:['import','experience'],'skill-root':['export'],id:['experience'],title:['experience'],scope:['experience'],ref:['experience'],tag:['experience'],contributor:['experience'],'source-sha256':['experience'],'expected-sha256':['experience']};
     for (const [flag, commands] of Object.entries(allowed)) if (values[flag] !== undefined && !commands.includes(command)) throw new Error(`--${flag} is not valid for ${command}.`);
     if (values.format !== undefined && (values.format !== 'markdown' || json)) throw new Error('--format must be markdown and cannot be combined with --json.');
     if (experienceCommand) {
@@ -204,7 +209,7 @@ try {
       const scoped = { home: options.home, assetsHome: options.assetsHome, platform: options.platform, ...(values.project ? { project: resolve(values.project) } : {}) };
       let result;
       if (command === 'employees') result = values.init ? { ...seedEmployees({ ...scoped, starter: values.starter ?? 'basic', apply: !!values.yes }), assetsHome: options.assetsHome } : { status: 'listed', assetsHome: options.assetsHome, employees: listEmployees({ ...scoped, query: values.query }) };
-      if (command === 'plan') result = planTask({ ...scoped, employee: values.employee, difficulty: values.difficulty, effort: values.effort, risk: values.risk, skills: values.skill, experiences: values.experience });
+      if (command === 'plan') result = planTask({ ...scoped, employee: values.employee, difficulty: values.difficulty, effort: values.effort, risk: values.risk, skills: values.skill, experiences: values.experience, prompt: values.prompt, model: values.model, workspace: values.workspace, typeName: values['type-name'] });
       if (command === 'experience') {
         const experienceOptions = { ...scoped, id: values.id, title: values.title, scope: values.scope, tags: values.tag, contributors: values.contributor,
           out: values.out ? resolve(values.out) : undefined, from: values.from ? resolve(values.from) : undefined, ref: values.ref, query: values.query,

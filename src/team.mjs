@@ -5,7 +5,7 @@ import { difficultyRoles, supportedEfforts } from './profiles.mjs';
 import { starterEmployees } from './starters.mjs';
 import { resolveExperience } from './experience.mjs';
 import { assetRoot } from './asset-root.mjs';
-import { platformAdapter, readExecutionProfile, checkNativeRoleCollisions } from './platforms/index.mjs';
+import { platformAdapter, readExecutionProfile, checkNativeRoleCollisions, nativeDispatch } from './platforms/index.mjs';
 
 const safeId = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(value);
 export function seedEmployees({ home, assetsHome, apply = false, starter = 'basic' }) {
@@ -89,7 +89,7 @@ export function listEmployees({ home, assetsHome, project, query = '' }) {
     `${card.id} ${card.name} ${card.profession} ${JSON.stringify(card.keywords)}`.toLowerCase().includes(term)));
 }
 
-export function planTask({ home, assetsHome, platform = 'codex', project, employee, difficulty, effort, risk = 'normal', skills = [], experiences = [] }) {
+export function planTask({ home, assetsHome, platform = 'codex', project, employee, difficulty, effort, risk = 'normal', skills = [], experiences = [], prompt, model, workspace, typeName }) {
   const adapter = platformAdapter(platform);
   if (!Object.hasOwn(difficultyRoles, difficulty)) throw new Error('Choose difficulty: micro, light, simple, standard, investigation or complex. Direct work does not need a dispatch plan.');
   if (!['normal', 'critical'].includes(risk)) throw new Error('Choose risk: normal or critical.');
@@ -103,7 +103,11 @@ export function planTask({ home, assetsHome, platform = 'codex', project, employ
   if (effort !== undefined && !(adapter.id === 'codex' ? supportedEfforts(role.model) : adapter.efforts).includes(effort)) throw new Error(`Selected model ${role.model} does not support ${adapter.id === 'codex' ? 'Codex' : adapter.id} effort ${effort}.`);
   if (effort !== undefined && role.model === 'inherit') throw new Error('An effort override requires an explicit model.');
   const installed = { model: role.model, effort: role.effort, speed: role.speed };
-  const selectedSkills = skills.map(id => ({ id, path: findSkill(id, skillRoots(home, project, adapter.id)),
+  const source = readFileSync(rolePath, 'utf8');
+  const employeeInstructions = `Assigned employee card: ${card.path}. Read this card and follow only the controller's authorized scope.`;
+  const instructions = `${source.replace(/^---\r?\n[\s\S]*?\r?\n---\s*/, '')}\n${employeeInstructions}`;
+  const dispatch = nativeDispatch({ adapter, key, role, instructions, employeeInstructions, prompt, model, workspace, typeName });
+  const selectedSkills = skills.map(id => ({ id, path: findSkill(id === 'jarvis-orchestrator' ? adapter.skillName : id, skillRoots(home, project, adapter.id)),
     source: card.skills.some(skill => skill.id === id) ? 'employee-card' : 'task-override', loaded: false }));
   const blockers = selectedSkills.filter(s => !s.path).map(s => `Missing skill: ${s.id}`);
   const selectedExperience = [];
@@ -112,8 +116,9 @@ export function planTask({ home, assetsHome, platform = 'codex', project, employ
     catch (error) { blockers.push(error.message); }
   }
   return { status: blockers.length ? 'blocked' : 'proposed', platform: adapter.id, assetsHome: assetRoot({ home, assetsHome }), capabilities: adapter.capabilities,
-    reviewerControl: role.reviewer, runtimeRequirements: ['Verify actual model, effort and speed in the client.', ...(card.reviewer ? ['Independently verify effective read-only controls; tool restrictions and permission modes are not a filesystem sandbox.'] : [])], employee: card, difficulty, risk,
-    role: role.name, rolePath, installed, requested: { ...installed, effort: effort ?? installed.effort },
+    reviewerControl: role.reviewer, runtimeRequirements: ['Verify actual model, effort and speed in the client.', ...(dispatch ? [dispatch.requirement] : []), ...(card.reviewer ? ['Independently verify effective read-only controls; tool restrictions and permission modes are not a filesystem sandbox.'] : [])], employee: card, difficulty, risk,
+    role: role.name, rolePath, installed, requested: { ...installed, model: dispatch?.requestedModel ?? installed.model, effort: effort ?? installed.effort },
+    ...(dispatch ? { nativeDispatch: dispatch } : {}),
     ...(effort !== undefined && effort !== installed.effort ? {
       compatibilityBindingRequired: true,
       bindingRequirement: 'The requested effort differs from the installed role. Dispatch requires a compatible explicit binding of the requested model, effort and speed; loading the native role alone does not apply this override.',

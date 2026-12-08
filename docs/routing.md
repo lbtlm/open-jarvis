@@ -1,6 +1,6 @@
 # Routing and supervision
 
-The user-selected main controller stays in the current task and coordinates final acceptance. Astra / High is only a fresh-install recommendation. Match employee capability first; difficulty, model, effort and Fast are settings for this assignment. Installed mappings and the user's selected settings are authoritative; routing never auto-enables Fast or raises effort to Ultra. Execution profile keys do not define employee professions.
+The user-selected main controller stays in the current task and coordinates final acceptance. GPT-6.2 Astra / High is only a fresh-install recommendation. Match employee capability first; difficulty, model, effort and Fast are settings for this assignment. Installed mappings and the user's selected settings are authoritative; routing never auto-enables Fast or raises effort to Ultra. Execution profile keys do not define employee professions.
 
 ## Consistent entry and dispatch
 
@@ -15,10 +15,10 @@ Subtasks normally use subagents. An explicitly requested separate user task may 
 ## Choose a lane
 
 - Keep ordinary Q&A and single-step lookups Direct. Assign code changes, including tiny edits, to a suitable employee unless the user explicitly requests a direct edit. Keep non-code micro-edit acceptance proportionate.
-- Use `micro`/`light` for explicit low-risk work. Both select Luna; an executor with a valid micro contract works directly in the authorized workspace without rescanning the global employee library/configuration.
-- Use `simple`/`standard` for daily execution with clear contracts, including routine implementation and ordinary reproducible bugs. Both select `jarvis_simple`, whose fresh Codex recommendation is Terra / High; its compatibility name does not restrict it to simple tasks.
-- Use `investigation` for uncertain mechanisms, requirement clarification and cross-module design. It selects `jarvis_terra` with Sol / Medium, a normal investigation responsibility rather than a failure-only fallback. At the 10-minute exploration check, report scope/risk growth or lack of progress after a changed hypothesis/check.
-- Use `complex` for critical multi-constraint, authorization, isolation or recovery-consistency work. `--risk critical` selects the installed Complex profile before difficulty, whose fresh Codex recommendation is Sol / High; reviewer cards still select Reviewer. Explicit user effort overrides and custom installed mappings remain authoritative and require actual compatible binding. Clear multi-constraint work without critical risk may instead select Standard with an explicit XHigh override.
+- Use `micro`/`light` for explicit low-risk work. Both select the `luna` compatibility profile (GPT-6.2 Sol / Low for fresh Codex installs); an executor with a valid micro contract works directly in the authorized workspace without rescanning the global employee library/configuration.
+- Use `simple`/`standard` for daily execution with clear contracts, including routine implementation and ordinary reproducible bugs. Both select `jarvis_simple`, whose fresh Codex recommendation is GPT-6.2 Sol / Medium; its compatibility name does not restrict it to simple tasks.
+- Use `investigation` for uncertain mechanisms, requirement clarification and cross-module design. It selects `jarvis_terra` with GPT-6.2 Sol / High, a normal investigation responsibility rather than a failure-only fallback. At the 10-minute exploration check, report scope/risk growth or lack of progress after a changed hypothesis/check.
+- Use `complex` for critical multi-constraint, authorization, isolation or recovery-consistency work. `--risk critical` selects the installed Complex profile before difficulty, whose fresh Codex recommendation is GPT-6.2 Astra / High; reviewer cards still select Reviewer. Explicit user effort overrides and custom installed mappings remain authoritative and require actual compatible binding. Clear multi-constraint work without critical risk may instead select Standard with an explicit XHigh override.
 
 For non-Direct work, give one compact assignment centered on objective, ownership and acceptance, with the capability match, necessary skills/experience and constraints, and task settings. Existing matching authorization needs no repeated question; the controller records the agent ID and settings verification status. A micro/light contract needs only goal, owned paths and acceptance. One suitable employee normally completes investigation, implementation and verification. Begin authorized work without an empty acknowledgement or another release; report key findings, blockers or scope changes, then submit results, evidence and unresolved items together. Do not require a Luna scan, phase relay, mandatory scoring, separate ledger or routine extra review.
 
@@ -50,21 +50,21 @@ Examples and the full task-contract, reassessment, handoff, and acceptance rules
 
 Candidate recommendations have no fixed count cap. The user chooses actual concurrency, bounded by three simultaneous subagents (including Reviewer, excluding the controller), the effective Codex limit, and available runtime slots. Queue remaining work; do not increase global settings automatically. The installer preserves an existing positive integer `agents.max_concurrent_threads_per_session`; it recommends 3 only when unset. `audit.maxSubagents` reports the Jarvis ceiling before a lower per-task user choice or runtime limit, while `codexMaxSubagents` reports the generated Codex setting.
 
-## GPT-6 execution mapping
+## GPT-6.2 execution mapping
 
 | Work | Compatible role key | Fresh-install recommendation |
 | --- | --- | --- |
-| Micro and clear light work | luna | gpt-6-luna / medium |
-| Daily execution: simple and standard | simple | gpt-6.1-terra / high |
-| Investigation, clarification and design | terra | gpt-6.1-sol / medium |
-| Complex contract or critical behavior | sol | gpt-6.1-sol / high |
-| Triggered independent review | reviewer | gpt-6.1-sol / high |
+| Micro and clear light work | luna | gpt-6.2-sol / low |
+| Daily execution: simple and standard | simple | gpt-6.2-sol / medium |
+| Investigation, clarification and design | terra | gpt-6.2-sol / high |
+| Complex contract or critical behavior | sol | gpt-6.2-astra / high |
+| Triggered independent review | reviewer | gpt-6.2-sol / high |
 
-The native `simple` and `terra` keys remain compatible: `simple` is daily execution and `terra` is Investigation. The generic Codex subagent fallback remains Sol / Medium through the `terra` mapping. Professional employee names and skills remain separate. Reassessment may lead to a proposed setting change, subject to user selection and explicit runtime binding; it does not automatically change the model or effort. New defaults do not migrate existing saved choices automatically. Use the wizard or explicit model overrides after checking availability. See [official Codex model guidance](https://learn.chatgpt.com/docs/models); quota savings and task latency are not guaranteed by configuration.
+The native `simple` and `terra` keys remain compatible: `simple` is daily execution and `terra` is Investigation. The generic Codex subagent fallback uses GPT-6.2 Sol / High for fresh installs through the `terra` mapping. Professional employee names and skills remain separate. Reassessment may lead to a proposed setting change, subject to user selection and explicit runtime binding; it does not automatically change the model or effort. New defaults do not migrate existing saved choices automatically. Use the wizard or explicit model overrides after checking availability. See [official Codex model guidance](https://learn.chatgpt.com/docs/models); quota savings and task latency are not guaranteed by configuration.
 
-GPT-6.1 Terra is available as an explicit Codex model choice with `low`, `medium`, `high`, `xhigh`, `max`, or `ultra` effort. These choices were checked against the Codex model directory on 2026-11-03. Terra Ultra is described as maximum reasoning with automatic task delegation; it is not a default for Jarvis executors that prohibit recursive delegation. Supporting a model choice does not verify actual runtime model, effort or speed.
+GPT-6.2 Sol and Astra support `low`, `medium`, `high`, `xhigh`, `max`, and `ultra` in the Codex model directory checked on 2026-12-08. Earlier model candidates remain available for explicit selection, including GPT-6.1 Terra; GPT-6 Luna supports up to `max`, not `ultra`. Ultra can involve automatic delegation and is never enabled by these defaults. Model directory entries and generated configuration do not verify actual runtime model, effort or speed. See the [official model guidance](https://learn.chatgpt.com/docs/models) and [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
 
-For explicit noncritical work needing more checks, `plan --difficulty standard --effort xhigh` previews an override on the actual installed daily profile. It does not create a sixth role or change global settings, and a custom model must not be assumed to be Terra. The local historical replays supported this division of work, but do not prove universal model superiority or GUI capability. Sol remains responsible for Investigation and critical Complex work; controller preferences remain user-selected.
+For explicit noncritical work needing more checks, `plan --difficulty standard --effort xhigh` previews an override on the actual installed daily profile. It does not create a sixth role or change global settings, and a custom model must not be assumed to be a default model. The local historical replays supported this division of work, but do not prove universal model superiority or GUI capability. The installed Investigation and Complex profiles retain their separate responsibilities; controller preferences remain user-selected.
 
 ## Domain acceptance and asset retention
 
