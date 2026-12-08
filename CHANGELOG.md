@@ -4,7 +4,7 @@
 
 - Add Antigravity and Gemini CLI adapters alongside Codex, WorkBuddy, Claude Code and Cursor, with shared assets and platform-specific dispatch proposals. Automated isolated configuration checks do not establish live dispatch, effective model settings or Reviewer permissions.
 - Default to four general starter employees: office, writing, sales and general assistant. The former `development` and `video` starter arguments are no longer accepted and are not mapped to other professions; existing user cards are preserved.
-- Preserve user-customized model mappings and settings during upgrades; retain guarded shared-root rebinding and rollback. Requested native settings remain distinct from verified runtime behavior.
+- Set fresh Codex installation defaults to GPT-6.2 Astra / High for controller and complex, and GPT-6.2 Sol for light / Low, execution / Medium, investigation / High and reviewer / High. Preserve existing model mappings and settings during upgrades, with older models still selectable; retain guarded shared-root rebinding and rollback. Requested native settings remain distinct from verified runtime behavior.
 
 ## 0.2.1
 
