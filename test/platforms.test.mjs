@@ -29,7 +29,7 @@ function snapshot(root) {
 
 test('all four platforms share protected install, static doctor, idempotence and rollback without touching shared assets', t => {
   const root = fixture(t), assetsHome = join(root, 'shared');
-  seedEmployees({ assetsHome, starter: 'development', apply: true });
+  seedEmployees({ assetsHome, starter: 'basic', apply: true });
   const assetsBefore = snapshot(assetsHome);
   for (const platform of ['codex', 'workbuddy', 'claude-code', 'cursor']) {
     const home = join(root, platform), options = { home, platform, assetsHome };
@@ -43,10 +43,10 @@ test('all four platforms share protected install, static doctor, idempotence and
     assert.equal(health.ok, true, JSON.stringify(health.checks));
     assert.equal(health.runtimeVerification, 'not-performed');
     assert.equal(install(options).status, 'already-installed');
-    assert.equal(planTask({ ...options, employee: 'iris-frontend', difficulty: 'standard', skills: ['jarvis-orchestrator'] }).dispatched, false);
-    const daily = planTask({ ...options, employee: 'iris-frontend', difficulty: 'standard' });
-    const investigation = planTask({ ...options, employee: 'iris-frontend', difficulty: 'investigation' });
-    const critical = planTask({ ...options, employee: 'iris-frontend', difficulty: 'light', risk: 'critical' });
+    assert.equal(planTask({ ...options, employee: 'office-assistant', difficulty: 'standard', skills: ['jarvis-orchestrator'] }).dispatched, false);
+    const daily = planTask({ ...options, employee: 'office-assistant', difficulty: 'standard' });
+    const investigation = planTask({ ...options, employee: 'office-assistant', difficulty: 'investigation' });
+    const critical = planTask({ ...options, employee: 'office-assistant', difficulty: 'light', risk: 'critical' });
     const separator = platform === 'codex' ? '_' : '-';
     assert.equal(daily.role, `jarvis${separator}simple`);
     assert.equal(investigation.role, `jarvis${separator}terra`);
@@ -60,7 +60,7 @@ test('all four platforms share protected install, static doctor, idempotence and
     if (platform !== 'codex') assert.equal(existsSync(join(home, 'config.toml')), false);
     if (platform !== 'codex') {
       assert.match(readFileSync(join(home, 'agents/jarvis-sol.md'), 'utf8'), /name: "jarvis-sol"/);
-      assert.equal(planTask({ ...options, employee: 'iris-frontend', difficulty: 'complex' }).role, 'jarvis-sol');
+      assert.equal(planTask({ ...options, employee: 'office-assistant', difficulty: 'complex' }).role, 'jarvis-sol');
     }
     if (platform === 'cursor') {
       assert.equal(existsSync(join(home, 'rules')), false);
@@ -79,7 +79,7 @@ test('shared employees and approved experience are visible immediately across na
   install(first); install(second);
   seedEmployees({ ...first, starter: 'writing', apply: true });
   const cards = listEmployees({ home: second.home });
-  assert.equal(cards[0].path, join(assetsHome, 'employees/nova-writer.md'));
+  assert.equal(cards.find(card => card.id === 'writing-assistant')?.path, join(assetsHome, 'employees/writing-assistant.md'));
   const from = join(root, 'candidate.md');
   const metadata = { kind: 'jarvis-experience', id: 'shared-method', title: 'Shared method', scope: 'personal', state: 'draft', tags: ['shared'], contributors: ['Nova'], verifiedOn: '2026-10-27' };
   writeFileSync(from, `---\n${JSON.stringify(metadata)}\n---\n# Shared method\n\n## Applicability\nA task.\n## Method\nVerified method.\n## Limits\nLocal only.\n## Evidence\nIsolated test.\n`);
@@ -88,7 +88,7 @@ test('shared employees and approved experience are visible immediately across na
   const found = searchExperience({ home: second.home });
   assert.equal(found.experiences[0].path, join(assetsHome, 'knowledge/experience/shared-method.md'));
   assert.equal(resolveExperience({ home: second.home }, 'personal:shared-method').sha256, preview.sha256);
-  assert.equal(planTask({ home: second.home, platform: second.platform, employee: 'nova-writer', difficulty: 'simple', experiences: ['personal:shared-method'] }).selectedExperience.length, 1);
+  assert.equal(planTask({ home: second.home, platform: second.platform, employee: 'writing-assistant', difficulty: 'simple', experiences: ['personal:shared-method'] }).selectedExperience.length, 1);
 });
 
 test('platform receipts cannot grant ownership or rollback another platform even at the same home', t => {
@@ -118,11 +118,13 @@ test('native settings never silently convert effort or speed and reviewer contro
     const models = { sol: { model: 'some-model', effort: 'high', ...(platform === 'cursor' ? { fast: false } : {}) } };
     install({ ...options, models });
     seedEmployees({ ...options, apply: true });
-    const plan = planTask({ ...options, employee: 'iris-frontend', difficulty: 'complex' });
+    const plan = planTask({ ...options, employee: 'office-assistant', difficulty: 'complex' });
     assert.equal(plan.installed.model, 'some-model');
     assert.equal(plan.installed.effort, 'high');
     assert.equal(plan.runtimeVerified, false);
     if (platform === 'cursor') assert.match(readFileSync(join(options.home, 'agents/jarvis-sol.md'), 'utf8'), /some-model\[effort=high,fast=false\]/);
+    const reviewerCard = join(options.assetsHome, 'employees/sentry-review.md');
+    writeFileSync(reviewerCard, '---\n{"name":"Sentry","reviewer":true}\n---\n');
     const reviewer = planTask({ ...options, employee: 'sentry-review', difficulty: 'complex' });
     assert.equal(reviewer.reviewerControl, platform === 'cursor' ? 'readonly-requested' : 'tools-restricted');
     const path = join(options.home, 'agents/jarvis-reviewer.md');
@@ -160,7 +162,7 @@ test('portable bundles map shared assets without overwrites and keep source-plat
   assert.equal(imported.modelPreferencesApplied, false);
   assert.equal(existsSync(join(destination.assetsHome, 'models.claude-code.json')), true);
   assert.equal(existsSync(join(destination.home, 'agents')), false);
-  const card = join(destination.assetsHome, 'employees/nova-writer.md');
+  const card = join(destination.assetsHome, 'employees/writing-assistant.md');
   writeFileSync(card, 'User revision');
   const before = snapshot(destination.assetsHome);
   assert.equal(importAssets({ ...destination, apply: true }).status, 'conflicts');
@@ -174,7 +176,7 @@ test('CLI saves the selected shared root and later cross-platform commands read 
   assert.equal(installed.status, 0, installed.stderr);
   const listed = cli('employees', '--platform', 'workbuddy', '--home', home);
   assert.equal(listed.status, 0, listed.stderr);
-  assert.equal(JSON.parse(listed.stdout).employees[0].path, join(assetsHome, 'employees/nova-writer.md'));
+  assert.equal(JSON.parse(listed.stdout).employees[0].path, join(assetsHome, 'employees/writing-assistant.md'));
   const second = cli('employees', '--platform', 'cursor', '--home', join(root, 'cursor'), '--assets-home', assetsHome);
   assert.equal(second.status, 0, second.stderr);
   assert.equal(JSON.parse(second.stdout).employees[0].path, JSON.parse(listed.stdout).employees[0].path);
@@ -186,7 +188,8 @@ test('native root ancestor junctions block audit, install and rollback with inde
   const installed = ['codex', 'workbuddy', 'claude-code', 'cursor'].map(platform => ({ platform,
     result: install({ home: join(actual, platform), platform, assetsHome }) }));
   symlinkSync(actual, alias, process.platform === 'win32' ? 'junction' : 'dir');
-  const before = snapshot(actual);
+  const before = snapshot(actual), assetsBefore = snapshot(assetsHome);
+  assert.equal(Object.keys(assetsBefore).length, 4);
   for (const { platform, result } of installed) {
     const options = { platform, home: join(alias, platform), assetsHome };
     assert.throws(() => audit(options), /symlink or junction.*ancestry/);
@@ -194,7 +197,7 @@ test('native root ancestor junctions block audit, install and rollback with inde
     assert.throws(() => rollback({ ...options, manifest: result.manifest }), /symlink or junction.*ancestry/);
   }
   assert.deepEqual(snapshot(actual), before);
-  assert.equal(existsSync(assetsHome), false);
+  assert.deepEqual(snapshot(assetsHome), assetsBefore);
 });
 
 test('native agent identity collisions and ambiguous YAML are rejected without changing user definitions', t => {
@@ -210,7 +213,7 @@ test('native agent identity collisions and ambiguous YAML are rejected without c
     const before = snapshot(options.home);
     assert.throws(() => audit(options), /Native role name collision/);
     assert.throws(() => install(options), /Native role name collision/);
-    assert.throws(() => planTask({ ...options, employee: 'iris-frontend', difficulty: 'complex' }), /Native role name collision/);
+    assert.throws(() => planTask({ ...options, employee: 'office-assistant', difficulty: 'complex' }), /Native role name collision/);
     assert.equal(doctor(options).ok, false);
     assert.deepEqual(snapshot(options.home), before);
     for (const name of ['>\n  jarvis-sol', '*some-alias', 'user-agent\n"\\u006eame": jarvis-sol']) {

@@ -98,7 +98,7 @@ The examples explicitly select a task-local Codex home and the current project. 
 ### Create and review a candidate
 
 ```sh
-npx --package https://github.com/lbtlm/open-jarvis/releases/download/v0.1.5/open-jarvis-0.1.5.tgz open-jarvis experience propose --home ./task-output/codex-home --project . --id report-source-check --title "Check report sources before reuse" --scope project --tag office --contributor Clara --out ./task-output/experience-candidates/report-source-check.md
+npx --package https://github.com/lbtlm/open-jarvis/releases/download/v0.1.5/open-jarvis-0.1.5.tgz open-jarvis experience propose --home ./task-output/codex-home --project . --id report-source-check --title "Check report sources before reuse" --scope project --tag office --contributor "Office assistant" --out ./task-output/experience-candidates/report-source-check.md
 npx --package https://github.com/lbtlm/open-jarvis/releases/download/v0.1.5/open-jarvis-0.1.5.tgz open-jarvis experience show --home ./task-output/codex-home --project . --from ./task-output/experience-candidates/report-source-check.md
 ```
 
@@ -142,10 +142,10 @@ npx --package https://github.com/lbtlm/open-jarvis/releases/download/v0.1.5/open
 
 Search selects active approved records from the selected home and explicitly selected project; `--scope` narrows this selection. Read the current record using `show --ref` and review its applicability. A successful lexical match is not proof that the method applies.
 
-The existing `plan` command accepts repeatable `--experience` references. The following assumes Jarvis execution profiles are installed in the selected home and `clara-office` is an existing approved employee in the selected assets; replace it with the actual matching employee ID. Candidate creation and search do not require installing execution profiles.
+The existing `plan` command accepts repeatable `--experience` references. The following assumes Jarvis execution profiles are installed in the selected home and `office-assistant` is an existing approved employee in the selected assets; replace it with the actual matching employee ID. Candidate creation and search do not require installing execution profiles.
 
 ```sh
-npx --package https://github.com/lbtlm/open-jarvis/releases/download/v0.1.5/open-jarvis-0.1.5.tgz open-jarvis plan --home ./task-output/codex-home --project . --employee clara-office --difficulty standard --experience project:report-source-check --format markdown
+npx --package https://github.com/lbtlm/open-jarvis/releases/download/v0.1.5/open-jarvis-0.1.5.tgz open-jarvis plan --home ./task-output/codex-home --project . --employee office-assistant --difficulty standard --experience project:report-source-check --format markdown
 ```
 
 `--format markdown` writes a task contract to standard output and cannot be combined with `--json`. Add a digest as `--experience project:report-source-check@CURRENT_SHA256` to reject a stale reference, replacing the placeholder with the saved source's current digest. Without a digest the plan reads the current source. A missing, inactive or changed pinned reference must be resolved before dispatch.

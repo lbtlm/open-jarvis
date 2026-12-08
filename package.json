@@ -10,7 +10,7 @@
   "homepage": "https://github.com/lbtlm/open-jarvis#readme",
   "bugs": { "url": "https://github.com/lbtlm/open-jarvis/issues" },
   "keywords": ["codex", "workbuddy", "claude-code", "cursor", "jarvis", "agents", "orchestration", "cli"],
-  "files": ["bin/", "src/", "payload/", "docs/", "README.en.md", "README.zh-CN.md", "README.ja.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md"],
+  "files": ["bin/", "src/", "payload/AGENTS.block.md", "payload/agents/", "payload/skills/", "payload/employees/general-assistant.md", "payload/employees/office-assistant.md", "payload/employees/sales-assistant.md", "payload/employees/writing-assistant.md", "docs/asset-evolution.md", "docs/compatibility.md", "docs/employees.md", "docs/experience.md", "docs/models.example.json", "docs/multi-platform.md", "docs/releasing.md", "docs/routing.md", "docs/upgrading.md", "docs/validation.md", "README.en.md", "README.zh-CN.md", "README.ja.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md"],
   "scripts": {
     "test": "node --test",
     "test:package": "node scripts/smoke-package.mjs",

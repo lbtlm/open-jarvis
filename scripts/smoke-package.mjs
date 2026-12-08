@@ -71,7 +71,15 @@ try {
   assert.ok(paths.includes('payload/skills/jarvis-orchestrator/references/employees.md'));
   assert.ok(paths.includes('payload/skills/jarvis-orchestrator/references/employee-card.md'));
   assert.ok(paths.includes('payload/skills/jarvis-orchestrator/references/assets.md'));
-  assert.ok(paths.includes('payload/employees/nova-writer.md'));
+  assert.deepEqual(paths.filter(path => path.startsWith('payload/employees/')).sort(), [
+    'payload/employees/general-assistant.md', 'payload/employees/office-assistant.md',
+    'payload/employees/sales-assistant.md', 'payload/employees/writing-assistant.md',
+  ]);
+  for (const path of paths) {
+    assert.doesNotMatch(path, /^docs\/(?:plans|research)\//);
+    assert.doesNotMatch(path, /(?:^|\/)\.local\//);
+    assert.doesNotMatch(path, /(?:^|\/)jarvis\/employees\//);
+  }
   for (const file of ['README.md', 'README.en.md', 'README.zh-CN.md', 'README.ja.md']) assert.ok(paths.includes(file));
   for (const path of paths) {
     assert.match(path, /^(bin\/|src\/|payload\/|docs\/|README(?:\.(?:en|zh-CN|ja))?\.md$|LICENSE$|CHANGELOG\.md$|CONTRIBUTING\.md$|SECURITY\.md$|package\.json$)/);
@@ -93,16 +101,16 @@ try {
   assert.equal(existsSync(join(home, 'jarvis-state/qmd.json')), false);
   assert.equal(invoke('doctor').ok, true);
   assert.equal(invoke('install', '--yes').status, 'already-installed');
-  assert.equal(invoke('employees').employees.length, 0);
+  assert.equal(invoke('employees').employees.length, 4);
   assert.equal(invoke('install', '--starter', 'writing', '--yes').status, 'already-installed');
   assert.equal(invoke('employees', '--query', 'writing').employees.length, 1);
-  assert.equal(invoke('employees', '--init', '--yes').created.length, 4);
-  const simplePlan = invoke('plan', '--employee', 'atlas-backend', '--difficulty', 'simple');
+  assert.equal(invoke('employees', '--init', '--yes').created.length, 0);
+  const simplePlan = invoke('plan', '--employee', 'office-assistant', '--difficulty', 'simple');
   assert.equal(simplePlan.requested.model, 'gpt-6.1-terra');
   assert.equal(simplePlan.requested.effort, 'high');
-  assert.equal(invoke('plan', '--employee', 'atlas-backend', '--difficulty', 'standard').role, 'jarvis_simple');
-  assert.equal(invoke('plan', '--employee', 'atlas-backend', '--difficulty', 'investigation').requested.model, 'gpt-6.1-sol');
-  assert.equal(invoke('plan', '--employee', 'atlas-backend', '--difficulty', 'light', '--risk', 'critical').role, 'jarvis_sol');
+  assert.equal(invoke('plan', '--employee', 'office-assistant', '--difficulty', 'standard').role, 'jarvis_simple');
+  assert.equal(invoke('plan', '--employee', 'office-assistant', '--difficulty', 'investigation').requested.model, 'gpt-6.1-sol');
+  assert.equal(invoke('plan', '--employee', 'office-assistant', '--difficulty', 'light', '--risk', 'critical').role, 'jarvis_sol');
   const candidate = join(scratch, 'experience-candidate.md');
   const proposal = invoke('experience', 'propose', '--id', 'package-smoke', '--title', 'Synthetic package evidence',
     '--scope', 'personal', '--contributor', 'Package smoke', '--out', candidate);
@@ -117,7 +125,7 @@ try {
   assert.equal(experience.status, 'approved');
   const ref = invoke('experience', 'search', '--query', 'Synthetic').experiences[0].ref;
   assert.equal(invoke('experience', 'show', '--ref', ref).sha256, experience.sha256);
-  const experiencePlan = invoke('plan', '--employee', 'atlas-backend', '--difficulty', 'simple', '--experience', ref);
+  const experiencePlan = invoke('plan', '--employee', 'office-assistant', '--difficulty', 'simple', '--experience', ref);
   assert.equal(experiencePlan.selectedExperience[0].ref, ref);
   assert.equal(experiencePlan.dispatched, false);
   assert.equal(experiencePlan.runtimeVerified, false);
@@ -132,10 +140,10 @@ try {
   assert.equal(second('import', '--from', bundle, '--yes').status, 'imported');
   assert.deepEqual(readFileSync(join(secondHome, 'jarvis/resources/template.bin')), Buffer.from([0, 255, 23]));
   assert.equal(second('install', '--models', join(secondHome, 'jarvis/models.json'), '--yes').status, 'installed');
-  assert.equal(second('employees', '--query', 'backend').employees.length, 1);
-  assert.equal(second('plan', '--employee', 'atlas-backend', '--difficulty', 'complex').requested.model, 'gpt-6.1-sol');
+  assert.equal(second('employees', '--query', 'office').employees.length, 1);
+  assert.equal(second('plan', '--employee', 'office-assistant', '--difficulty', 'complex').requested.model, 'gpt-6.1-sol');
   assert.equal(second('experience', 'show', '--ref', ref).sha256, experience.sha256);
-  assert.equal(second('plan', '--employee', 'atlas-backend', '--difficulty', 'complex', '--experience', ref).selectedExperience[0].ref, ref);
+  assert.equal(second('plan', '--employee', 'office-assistant', '--difficulty', 'complex', '--experience', ref).selectedExperience[0].ref, ref);
   assert.equal(invoke('rollback', '--manifest', installed.manifest).status, 'rolled-back');
   assert.equal(existsSync(join(home, 'config.toml')), false);
   console.log(JSON.stringify({ status: 'PASS', runner: pnpm ? 'pnpm dlx' : 'npm exec', package: tarball, files: paths.length,

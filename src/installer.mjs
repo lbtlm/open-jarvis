@@ -23,6 +23,7 @@ import { roleKeys, effortNames, supportedEfforts, defaultModels } from './profil
 import { resolveModels, patchConfig, renderRole, renderReviewer } from './platforms/codex.mjs';
 import { platformAdapter, nativeModels, renderNativeRole, readExecutionProfile, checkNativeRoleCollisions } from './platforms/index.mjs';
 import { assetRoot } from './asset-root.mjs';
+import { seedEmployees } from './team.mjs';
 import { checkAncestors } from './asset-paths.mjs';
 export { supportedEfforts, defaultModels } from './profiles.mjs';
 
@@ -478,6 +479,22 @@ function acquireOperationLock(home) {
 }
 
 export function install(options = {}) {
+  const starter = options.starter ?? 'basic';
+  const employeeOptions = { home: normalizeHome(options.home), assetsHome: plan(options).assetsHome, starter };
+  seedEmployees(employeeOptions);
+  const installation = installConfiguration(options);
+  try {
+    return { ...installation, employees: seedEmployees({ ...employeeOptions, apply: true }) };
+  } catch (error) {
+    return { status: 'partial', installation, manifest: installation.manifest ?? null,
+      employees: { status: 'error', starter, message: error.message },
+      message: installation.status === 'already-installed'
+        ? 'Jarvis was already installed; no new installation backup was created this run. Employee initialization failed. Cards are user-owned and outside installer rollback.'
+        : 'Jarvis installation succeeded, but employee initialization failed. Configuration was changed; employee cards are user-owned and outside installer rollback.' };
+  }
+}
+
+function installConfiguration(options = {}) {
   const home = normalizeHome(options?.home);
   if (installLocks.has(home)) fail(`An install is already running for ${home}.`);
   installLocks.add(home);

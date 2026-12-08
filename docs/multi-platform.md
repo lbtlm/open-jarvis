@@ -46,9 +46,9 @@ npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.0/open
 npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.0/open-jarvis-0.2.0.tgz open-jarvis plan --platform claude-code --employee EMPLOYEE_ID --difficulty standard
 ```
 
-Replace `EMPLOYEE_ID` with a matching, approved card from the selected library. The `none` starter adds no cards; if the library is empty, approve and save a suitable employee before planning. `plan` previews the selected employee, installed execution profile and settings; it does not dispatch an agent. The installation records its asset root in `<platform-home>/jarvis-platform.json`, together with the platform, instruction entrypoint and static capabilities, so later commands can omit `--assets-home`. An explicit root or `JARVIS_HOME` still overrides that binding.
+Replace `EMPLOYEE_ID` with a matching, approved card from the selected library. The `none` starter adds no cards; if the library is empty, approve and save a suitable employee before planning. `plan` optionally previews the selected employee, installed execution profile and settings; it is not required for each dispatch and does not dispatch an agent. The installation records its asset root in `<platform-home>/jarvis-platform.json`, together with the platform, instruction entrypoint and static capabilities, so later commands can omit `--assets-home`. An explicit root or `JARVIS_HOME` still overrides that binding.
 
-Repeat this audit/install/doctor/plan sequence for the other clients by replacing `claude-code` with `codex`, `workbuddy` or `cursor` and choosing the same shared root. Each client gets its own native files and installation receipt. If you used a custom `--home`, repeat that same home in subsequent commands.
+For other clients, replace `claude-code` with `codex`, `workbuddy` or `cursor` and choose the same shared root. Audit the installation change before installing; use doctor for diagnosis and plan when a preview is useful. Each client gets its own native files and installation receipt. If you used a custom `--home`, repeat that same home in subsequent commands.
 
 Save the exact manifest path returned by each installation. To restore that installation, use its platform and manifest:
 

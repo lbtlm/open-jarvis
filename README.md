@@ -31,7 +31,7 @@ Choose a published version from [GitHub Releases](https://github.com/lbtlm/open-
 npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open-jarvis-0.2.1.tgz open-jarvis install
 ```
 
-**Codex setup in the terminal wizard:** controller and worker models, reasoning effort, Fast, and an employee starter. The starter defaults to `none`, so you can begin with the collaboration rules and add specialists as needed. Existing preferences take priority; fresh installs recommend Astra / High for the controller. Fast is separate and defaults to off. Ultra and a switch to Sol are never enabled automatically.
+**Codex setup in the terminal wizard:** controller and worker models, reasoning effort, Fast, and an employee starter. The starter defaults to `basic`, automatically saving office, writing, sales and general assistants for tasks within their responsibilities. Existing preferences take priority; fresh installs recommend Astra / High for the controller. Fast is separate and defaults to off. Ultra and a switch to Sol are never enabled automatically.
 
 <details>
 <summary>pnpm alternative and reviewed local packages</summary>
@@ -119,27 +119,28 @@ The default is one executor. At most three subagents run concurrently, including
 Executors do not delegate recursively. Independent review is triggered by specified risks or evidence, rather than required for every task.
 If necessary model, Fast or Reviewer read-only settings cannot be preserved, report that dispatch as blocked.
 
-**Plan options:** `plan --employee atlas-backend --difficulty micro` selects the existing `luna` profile and inherits its installed settings. An explicit `--effort low` is an example of a task-only override, validated against the selected model; micro does not automatically lower effort. This does not change global settings or employee identity. When effort differs from the installed profile, the controller must bind it explicitly at runtime; a preview does not prove native-role settings changed. Replace `atlas-backend` with an existing matching employee ID. See [routing (English)](docs/routing.md).
+**Plan options:** `plan --employee office-assistant --difficulty micro` selects the existing `luna` profile and inherits its installed settings. An explicit `--effort low` is an example of a task-only override, validated against the selected model; micro does not automatically lower effort. This does not change global settings or employee identity. When effort differs from the installed profile, the controller must bind it explicitly at runtime; a preview does not prove native-role settings changed. Replace `office-assistant` with an existing matching employee ID. See [routing (English)](docs/routing.md).
 
 <details>
 <summary>Starter cards and skill planning</summary>
 
-| Starter | Candidate employees |
+| Starter | Included employees |
 | --- | --- |
 | `none` | No employee cards added |
-| `development` | Iris (frontend), Atlas (backend), Quinn (QA), Sentry (review) |
-| `writing` | Nova (writing) |
-| `office` | Clara (office work) |
-| `video` | Frame (video) |
+| `basic` | Office, writing, sales and general assistants |
+| `office` | Office assistant |
+| `writing` | Writing assistant |
+| `sales` | Sales assistant |
+| `assistant` | General assistant |
 
-Starters provide candidate cards; they do not mean employees are hired, skills are loaded or experience is verified.
-The older `employees --init --yes` command remains compatible and defaults to adding missing development cards.
-For example, preview writing candidates before explicitly writing them:
+Installing the selected starter authorizes saving and using its included employees within their responsibilities, without another initialization or hiring confirmation. Match skills and execution settings to each task; cards do not prove loaded skills, verified experience or external permissions. New specialists still require user approval.
+Ordinary installation defaults to `basic` and adds only missing cards; same-ID cards remain unchanged. Use `--starter none` to add no cards, or select one category. `employees --init --yes` can also add missing basic cards. The former `development` and `video` starters are no longer available; existing cards remain untouched.
+For an optional later addition, preview and save writing cards:
 
 ```sh
 npx --package ./open-jarvis-0.2.1.tgz open-jarvis employees --init --starter writing
 npx --package ./open-jarvis-0.2.1.tgz open-jarvis employees --init --starter writing --yes
-npx --package ./open-jarvis-0.2.1.tgz open-jarvis plan --employee nova-writer --difficulty standard --skill my-writing-skill
+npx --package ./open-jarvis-0.2.1.tgz open-jarvis plan --employee writing-assistant --difficulty standard --skill my-writing-skill
 ```
 
 `my-writing-skill` is a placeholder skill ID. Replace it with an existing skill; a missing skill blocks the plan.
@@ -166,11 +167,11 @@ For every suffix, you can instead use `pnpm --package=https://github.com/lbtlm/o
 | Command suffix | Purpose |
 | --- | --- |
 | `audit` | Preview installation changes without writing |
-| `install --starter none` | Install or upgrade with protected backups |
+| `install` | Install or upgrade with protected backups; add missing basic employees |
 | `doctor` | Statically inspect installed files |
 | `rollback --manifest /path/to/manifest.json` | Restore one installation using its manifest |
 | `employees --query writing` | Search employee cards or preview starter initialization |
-| `plan --employee nova-writer --difficulty standard` | Preview an employee, skills and execution profile |
+| `plan --employee writing-assistant --difficulty standard` | Preview an employee, skills and execution profile |
 | `export --out ./my-assets.jarvis.json.gz` | Write a new asset archive |
 | `import --from ./my-assets.jarvis.json.gz` | Preview an archive before applying it |
 

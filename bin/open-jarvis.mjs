@@ -45,7 +45,7 @@ Options:
   --ref SCOPE:ID[@SHA256]     Show a formal experience record
   --source-sha256 HEX        Apply only the candidate reviewed in approve preview
   --expected-sha256 HEX      Required current digest for an experience update
-  --starter TEMPLATE         none|development|writing|office|video (install or employees --init)
+  --starter TEMPLATE         none|basic|office|writing|sales|assistant (install or employees --init)
   --out FILE                 New export archive; never overwritten
   --from FILE                Archive to import; preview unless --yes
   --skill-root PATH          Replace default export roots (repeatable)
@@ -71,7 +71,7 @@ On a terminal, install asks for models, effort, Fast, starter and optional QMD.
 QMD defaults off. Opt-in downloads platform native dependencies and may take time.
 QMD files/caches/config stay in its directory. Models, asset indexes, drivers and
 the full CUDA Toolkit are separate steps; existing QMD connections are preserved.
-Install defaults to no employee cards; employees --init defaults to development.
+Install and employees --init default to the four basic employee cards. Legacy development and video starters are unavailable.
 Noninteractive install requires --yes; --json never starts prompts.
 Existing controller effort is preserved; a fresh installation recommends High.
 Run audit before install. Restart/reopen Codex and verify actual role dispatch.
@@ -88,25 +88,10 @@ function output(result, json) {
   console.log(JSON.stringify(result, null, 2));
 }
 
-function installWithStarter(options, starter) {
-  // Check local template sources and destination paths before changing configuration.
-  seedEmployees({ ...options, starter });
-  const installation = install(options);
-  try {
-    return { ...installation, employees: seedEmployees({ ...options, starter, apply: true }) };
-  } catch (error) {
-    process.exitCode = 1;
-    return { status: 'partial', installation, manifest: installation.manifest ?? null,
-      employees: { status: 'error', starter, message: error.message },
-      message: installation.status === 'already-installed'
-        ? 'Jarvis was already installed; no new installation backup was created this run. Employee initialization failed. Cards are user-owned and outside installer rollback.'
-        : 'Jarvis installation succeeded, but employee initialization failed. Configuration was changed; employee cards are user-owned and outside installer rollback.' };
-  }
-}
-
 function installWithOptionalQmd(options, starter, qmd) {
   if (qmd) previewQmd({ ...qmd, home: options.home });
-  const installation = installWithStarter(options, starter);
+  const installation = install({ ...options, starter });
+  if (installation.status === 'partial') process.exitCode = 1;
   if (!qmd || installation.status === 'partial') return installation;
   let engine;
   try { engine = installQmd({ ...qmd, home: options.home }); }
@@ -218,7 +203,7 @@ try {
     if (['employees', 'plan', 'export', 'import', 'experience'].includes(command)) {
       const scoped = { home: options.home, assetsHome: options.assetsHome, platform: options.platform, ...(values.project ? { project: resolve(values.project) } : {}) };
       let result;
-      if (command === 'employees') result = values.init ? { ...seedEmployees({ ...scoped, starter: values.starter ?? 'development', apply: !!values.yes }), assetsHome: options.assetsHome } : { status: 'listed', assetsHome: options.assetsHome, employees: listEmployees({ ...scoped, query: values.query }) };
+      if (command === 'employees') result = values.init ? { ...seedEmployees({ ...scoped, starter: values.starter ?? 'basic', apply: !!values.yes }), assetsHome: options.assetsHome } : { status: 'listed', assetsHome: options.assetsHome, employees: listEmployees({ ...scoped, query: values.query }) };
       if (command === 'plan') result = planTask({ ...scoped, employee: values.employee, difficulty: values.difficulty, effort: values.effort, risk: values.risk, skills: values.skill, experiences: values.experience });
       if (command === 'experience') {
         const experienceOptions = { ...scoped, id: values.id, title: values.title, scope: values.scope, tags: values.tag, contributors: values.contributor,
@@ -240,7 +225,7 @@ try {
       }
       const proposed = recommend(options);
       console.log(`${adapter.id} home: ${options.home}\nShared assets: ${options.assetsHome}`);
-      const choices = await runWizard(proposed.models, { platform: adapter.id, initialStarter: values.starter ?? 'none', initialQmd: qmdOptions, home: options.home });
+      const choices = await runWizard(proposed.models, { platform: adapter.id, initialStarter: values.starter ?? 'basic', initialQmd: qmdOptions, home: options.home });
       if (!choices.confirmed) {
         output({ status: 'cancelled', message: 'No configuration was changed.' }, false);
       } else {
@@ -253,7 +238,7 @@ try {
       if (command === 'audit' || (command === 'install' && values.yes)) {
         options.models = recommend(options).models;
       }
-      const result = command === 'install' ? installWithOptionalQmd(options, values.starter ?? 'none', qmdOptions) : { audit, doctor, rollback }[command](options);
+      const result = command === 'install' ? installWithOptionalQmd(options, values.starter ?? 'basic', qmdOptions) : { audit, doctor, rollback }[command](options);
       output(result, json);
       if (command === 'doctor' && result.ok === false) process.exitCode = 1;
     }

@@ -1,6 +1,6 @@
 # Delegation lifecycle reference
 
-Use for multiple agents, long/resumable work, handoff, detailed review evidence, or closeout. The controller owns task state; workers report results, not concurrent ledger edits. A Micro/Light assignment needs only goal, owned paths, and acceptance, with the parent recording agent ID and requested settings. Micro needs no separate plan, ledger, acknowledgement-only turn or routine reviewer.
+Use when parallel results need merging, state must be preserved for handoff or recovery, or detailed review evidence is needed. A single assignment or elapsed checkpoint does not itself require a ledger. The controller owns task state; workers report results, not concurrent ledger edits. A Micro/Light assignment needs only goal, owned paths, and acceptance, with the parent recording agent ID and requested settings. Micro needs no separate plan, ledger, acknowledgement-only turn or routine reviewer.
 
 Use the [employee naming rules](employees.md#employee-names-and-runtime-identity) throughout dispatch, progress, handoff, submission and controller acceptance.
 
@@ -28,7 +28,7 @@ REVIEW means controller acceptance, not mandatory independent Reviewer work. Use
 
 ## Checkpoints and repair
 
-Light / Standard-or-Investigation / Complex reassessment defaults are 10 / 20 / 30 minutes; scoped Investigation has a checkpoint around 10 minutes. Override these in the assignment when a known operation warrants it. They are decision points, not timers implemented by the client, deadlines, or reasons to omit validation. Inspect state and ask once at a missed checkpoint, then record the evidence-based choice and next checkpoint. A continuation with no new evidence needs a changed investigation, narrower task, safe handoff, or concrete blocker.
+Use the reassessment guidance in [SKILL.md](../SKILL.md#choose-a-proportionate-lane); update existing records when there is new evidence, a blocker or a decision to preserve.
 
 Batch review findings. After one repair batch and targeted recheck, further review requires a stated material blocker, new critical evidence, or changed affected scope. Keep genuine blockers open. A worker's submission or successful command does not mark the parent DONE.
 
@@ -43,6 +43,6 @@ snapshot and evidence paths / reuse applicability:
 blockers / required controller decisions / optional findings:
 ```
 
-Use the applicable fields in the normal summary, not a separate report; omit irrelevant empty fields. Keep raw logs outside the parent conversation when useful; include the relevant failure excerpt and evidence path. Reuse checks only when relevant source, dependencies, inputs, configuration, and environment remain applicable. Reviewer blockers identify the violated requirement/invariant, exact location, exposure condition, and evidence or specific missing critical check. Optional style and unrelated existing issues do not automatically block this task.
+Use the applicable fields in the normal summary, not a separate report; omit irrelevant empty fields. Keep raw logs outside the parent conversation when useful; include the relevant failure excerpt and evidence path. Apply the evidence validity and reviewer finding rules in [SKILL.md](../SKILL.md#verify-and-converge).
 
 Close with relevant evidence and remaining blockers. Do not require scores, KPIs, mandatory timing/rework statistics or a retrospective after every task. Apply the main skill's task-change and reading-reuse rules at the next objective: professional-card reuse and runtime-instance reuse are separate decisions.

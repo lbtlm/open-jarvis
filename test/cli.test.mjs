@@ -35,9 +35,9 @@ test('CLI fixture homes keep independent assets despite an inherited personal li
     process.env.JARVIS_HOME = unrelated;
     const first = join(root, 'first'), second = join(root, 'second'), untouched = join(root, 'unused-env-home');
     json(run(first, 'install', '--yes', '--starter', 'writing', '--json'));
-    json(run(untouched, 'install', '--home', second, '--yes', '--starter', 'video', '--json'));
-    assert.deepEqual(readdirSync(join(first, 'jarvis/employees')), ['nova-writer.md']);
-    assert.deepEqual(readdirSync(join(second, 'jarvis/employees')), ['frame-video.md']);
+    json(run(untouched, 'install', '--home', second, '--yes', '--starter', 'sales', '--json'));
+    assert.deepEqual(readdirSync(join(first, 'jarvis/employees')), ['writing-assistant.md']);
+    assert.deepEqual(readdirSync(join(second, 'jarvis/employees')), ['sales-assistant.md']);
     assert.equal(existsSync(untouched), false);
     assert.deepEqual(readdirSync(unrelated), ['preferences.md']);
     assert.equal(readFileSync(join(unrelated, 'preferences.md'), 'utf8'), 'Preserve this unrelated personal library.');
@@ -53,7 +53,7 @@ test('plan-only effort overrides distinguish installed settings and leave config
   json(run(home, 'employees', '--init', '--yes', '--json'));
   const paths = [join(home, 'config.toml'), join(home, 'agents/jarvis_luna.toml')];
   const before = paths.map(path => readFileSync(path));
-  const args = ['plan', '--employee', 'atlas-backend', '--difficulty', 'micro'];
+  const args = ['plan', '--employee', 'office-assistant', '--difficulty', 'micro'];
   const inherited = json(run(home, ...args, '--json'));
   assert.equal(inherited.requested.effort, 'medium');
   assert.deepEqual(inherited.requested, inherited.installed);
@@ -188,7 +188,7 @@ test('CODEX_HOME install, idempotence and rollback preserve original user settin
   assert.equal(result.status, 'installed');
   assert.ok(result.manifest);
   assert.equal(JSON.parse(readFileSync(result.manifest, 'utf8')).package, 'codex-jarvis');
-  assert.equal(existsSync(join(home, 'jarvis', 'employees')), false);
+  assert.equal(readdirSync(join(home, 'jarvis', 'employees')).length, 4);
   const config = parse(readFileSync(join(home, 'config.toml'), 'utf8'));
   assert.equal(config.model, 'gpt-6-astra');
   assert.equal(config.model_reasoning_effort, 'ultra');
@@ -205,7 +205,7 @@ test('CODEX_HOME install, idempotence and rollback preserve original user settin
 test('starter CLI validation rejects errors before any install writes', t => {
   const home = join(fixture(t), 'absent');
   for (const args of [
-    ['install', '--yes', '--starter', 'unknown'], ['audit', '--starter', 'none'],
+    ['install', '--yes', '--starter', 'unknown'], ['install', '--yes', '--starter', 'development'], ['install', '--yes', '--starter', 'video'], ['audit', '--starter', 'none'],
     ['employees', '--starter', 'writing'], ['plan', '--starter', 'none'],
   ]) {
     assert.equal(run(home, ...args, '--json').status, 1);
@@ -217,14 +217,14 @@ test('install and employees init select starters and rollback retains user-owned
   const home = fixture(t);
   const result = json(run(home, 'install', '--yes', '--starter', 'writing', '--json'));
   const root = join(home, 'jarvis', 'employees');
-  assert.deepEqual(readdirSync(root), ['nova-writer.md']);
+  assert.deepEqual(readdirSync(root), ['writing-assistant.md']);
   json(run(home, 'rollback', '--manifest', result.manifest, '--json'));
-  assert.equal(existsSync(join(root, 'nova-writer.md')), true);
+  assert.equal(existsSync(join(root, 'writing-assistant.md')), true);
   json(run(home, 'employees', '--init', '--starter', 'office', '--yes', '--json'));
-  assert.deepEqual(readdirSync(root).sort(), ['clara-office.md', 'nova-writer.md']);
+  assert.deepEqual(readdirSync(root).sort(), ['office-assistant.md', 'writing-assistant.md']);
   const compatibility = json(run(home, 'employees', '--init', '--json'));
-  assert.equal(compatibility.starter, 'development');
-  assert.equal(compatibility.candidates.length, 4);
+  assert.equal(compatibility.starter, 'basic');
+  assert.equal(compatibility.candidates.length, 2);
   const noneHome = join(fixture(t), 'absent');
   json(run(noneHome, 'employees', '--init', '--starter', 'none', '--yes', '--json'));
   assert.equal(existsSync(noneHome), false);
@@ -232,11 +232,11 @@ test('install and employees init select starters and rollback retains user-owned
 
 test('interactive starter prefill applies only after final confirmation', t => {
   const home = join(fixture(t), 'accepted');
-  const result = spawnSync(process.execPath, [cli, 'install', '--interactive', '--starter', 'video', '--home', home, '--assets-home', join(home, 'jarvis')], {
+  const result = spawnSync(process.execPath, [cli, 'install', '--interactive', '--starter', 'sales', '--home', home, '--assets-home', join(home, 'jarvis')], {
     input: '\n'.repeat(20) + 'yes\n', encoding: 'utf8', timeout: 20000,
   });
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(readdirSync(join(home, 'jarvis', 'employees')), ['frame-video.md']);
+  assert.deepEqual(readdirSync(join(home, 'jarvis', 'employees')), ['sales-assistant.md']);
   const cancelled = join(fixture(t), 'cancelled');
   const cancel = spawnSync(process.execPath, [cli, 'install', '--interactive', '--starter', 'writing', '--home', cancelled, '--assets-home', join(cancelled, 'jarvis')], {
     input: '\n'.repeat(21), encoding: 'utf8', timeout: 20000,
@@ -249,7 +249,7 @@ test('invalid employee destination fails preflight before configuration changes'
   const home = fixture(t);
   mkdirSync(join(home, 'jarvis'));
   writeFileSync(join(home, 'jarvis', 'employees'), 'User file');
-  assert.equal(run(home, 'install', '--yes', '--starter', 'development', '--json').status, 1);
+  assert.equal(run(home, 'install', '--yes', '--starter', 'basic', '--json').status, 1);
   assert.equal(existsSync(join(home, 'config.toml')), false);
   assert.equal(existsSync(join(home, 'jarvis-state')), false);
 });
@@ -261,12 +261,12 @@ test('post-install seed failure reports partial status and the successful instal
   writeFileSync(hook, `const fs = require('node:fs');
 const original = fs.writeFileSync;
 fs.writeFileSync = function(path, ...args) {
-  if (String(path).endsWith('atlas-backend.md')) throw new Error('Synthetic seed failure');
+  if (String(path).endsWith('office-assistant.md')) throw new Error('Synthetic seed failure');
   return original.call(this, path, ...args);
 };
 require('node:module').syncBuiltinESMExports();
 `);
-  const result = spawnSync(process.execPath, ['--require', hook, cli, 'install', '--yes', '--starter', 'development', '--home', home, '--assets-home', join(home, 'jarvis'), '--json'], {
+  const result = spawnSync(process.execPath, ['--require', hook, cli, 'install', '--yes', '--starter', 'basic', '--home', home, '--assets-home', join(home, 'jarvis'), '--json'], {
     encoding: 'utf8', timeout: 20000,
   });
   assert.equal(result.status, 1, result.stderr);
@@ -276,7 +276,7 @@ require('node:module').syncBuiltinESMExports();
   assert.equal(existsSync(partial.manifest), true);
   assert.equal(existsSync(join(home, 'config.toml')), true);
   assert.deepEqual(readdirSync(join(home, 'jarvis', 'employees')), []);
-  const repeat = spawnSync(process.execPath, ['--require', hook, cli, 'install', '--yes', '--starter', 'development', '--home', home, '--assets-home', join(home, 'jarvis'), '--json'], {
+  const repeat = spawnSync(process.execPath, ['--require', hook, cli, 'install', '--yes', '--starter', 'basic', '--home', home, '--assets-home', join(home, 'jarvis'), '--json'], {
     encoding: 'utf8', timeout: 20000,
   });
   assert.equal(repeat.status, 1, repeat.stderr);
@@ -289,17 +289,17 @@ require('node:module').syncBuiltinESMExports();
 test('CLI plan allows temporary local skills and blocks unavailable ones without changing cards', t => {
   const home = fixture(t);
   json(run(home, 'install', '--yes', '--starter', 'writing', '--json'));
-  const card = join(home, 'jarvis', 'employees', 'nova-writer.md');
+  const card = join(home, 'jarvis', 'employees', 'writing-assistant.md');
   const before = readFileSync(card);
   const skill = join(home, 'skills', 'task-local-skill');
   mkdirSync(skill, { recursive: true });
   writeFileSync(join(skill, 'SKILL.md'), '# Explicit task skill');
-  const plan = json(run(home, 'plan', '--employee', 'nova-writer', '--difficulty', 'standard', '--skill', 'task-local-skill', '--json'));
+  const plan = json(run(home, 'plan', '--employee', 'writing-assistant', '--difficulty', 'standard', '--skill', 'task-local-skill', '--json'));
   assert.equal(plan.selectedSkills[0].source, 'task-override');
   assert.equal(plan.selectedSkills[0].loaded, false);
   assert.equal(plan.dispatched, false);
   assert.equal(plan.runtimeVerified, false);
-  const result = run(home, 'plan', '--employee', 'nova-writer', '--difficulty', 'standard', '--skill', 'not-installed', '--json');
+  const result = run(home, 'plan', '--employee', 'writing-assistant', '--difficulty', 'standard', '--skill', 'not-installed', '--json');
   assert.equal(result.status, 1);
   assert.equal(JSON.parse(result.stdout).status, 'blocked');
   assert.deepEqual(readFileSync(card), before);
@@ -420,4 +420,48 @@ test('wizard choices reach controller and role TOML; cancellation and EOF do not
   });
   assert.equal(eof.status, 1);
   assert.equal(existsSync(cancelled), false);
+});
+
+
+test('default installation seeds basic cards on each platform and preserves existing cards', t => {
+  const root = fixture(t);
+  for (const platform of ['codex', 'workbuddy', 'claude-code', 'cursor']) {
+    const home = join(root, platform), assets = join(home, 'jarvis'), cards = join(assets, 'employees');
+    const args = ['install', '--platform', platform, '--home', home, '--assets-home', assets, '--yes', '--json'];
+    const first = json(run(home, ...args));
+    assert.equal(first.employees.created.length, 4);
+    const office = join(cards, 'office-assistant.md'), legacy = join(cards, 'atlas-backend.md');
+    writeFileSync(office, 'personal revision'); writeFileSync(legacy, 'legacy employee');
+    rmSync(join(cards, 'sales-assistant.md'));
+    const repeat = json(run(home, ...args));
+    assert.equal(repeat.employees.created.length, 1);
+    assert.equal(readFileSync(office, 'utf8'), 'personal revision');
+    assert.equal(readFileSync(legacy, 'utf8'), 'legacy employee');
+    assert.equal(readdirSync(cards).length, 5);
+    const noneHome = join(root, platform + '-none');
+    json(run(noneHome, 'install', '--platform', platform, '--home', noneHome, '--assets-home', join(noneHome, 'jarvis'), '--starter', 'none', '--yes', '--json'));
+    assert.equal(existsSync(join(noneHome, 'jarvis', 'employees')), false);
+  }
+});
+
+test('interactive install defaults to basic', t => {
+  const home = join(fixture(t), 'wizard');
+  const result = spawnSync(process.execPath, [cli, 'install', '--interactive', '--home', home, '--assets-home', join(home, 'jarvis')], {
+    input: '\n'.repeat(20) + 'yes\n', encoding: 'utf8', timeout: 20000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Starter: basic/);
+  assert.equal(readdirSync(join(home, 'jarvis', 'employees')).length, 4);
+});
+
+ test('direct install API defaults to basic and respects explicit none', t => {
+  const root = fixture(t), home = join(root, 'api'), assetsHome = join(home, 'jarvis');
+  assert.equal(installApi({ home, assetsHome }).employees.created.length, 4);
+  const card = join(assetsHome, 'employees/office-assistant.md');
+  writeFileSync(card, 'personal API card');
+  assert.equal(installApi({ home, assetsHome }).employees.created.length, 0);
+  assert.equal(readFileSync(card, 'utf8'), 'personal API card');
+  const none = join(root, 'none');
+  assert.equal(installApi({ home: none, assetsHome: join(none, 'jarvis'), starter: 'none' }).employees.created.length, 0);
+  assert.equal(existsSync(join(none, 'jarvis/employees')), false);
 });

@@ -31,7 +31,7 @@ Open Jarvis 为 **Codex、WorkBuddy、Claude Code 和 Cursor** 提供主控监�
 npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open-jarvis-0.2.1.tgz open-jarvis install
 ```
 
-**在 Codex 终端向导中选择配置：** 主控和执行角色的模型、思考强度、Fast，以及员工模板。模板默认为 `none`，可先安装协作规则，再按需添加员工。已有偏好优先；全新安装的主控推荐 Astra / High。Fast 单独选择，默认关闭，不会自动开启 Ultra 或切换到 Sol。
+**在 Codex 终端向导中选择配置：** 主控和执行角色的模型、思考强度、Fast，以及员工模板。模板默认为 `basic`，自动保存办公、写作、销售和通用助理四类员工，可在职责范围直接派任务。已有偏好优先；全新安装的主控推荐 Astra / High。Fast 单独选择，默认关闭，不会自动开启 Ultra 或切换到 Sol。
 
 <details>
 <summary>pnpm 等价入口与经过审阅的本地安装包</summary>
@@ -119,27 +119,28 @@ Fast 与模型和思考强度分开选择；可用模型、权限和服务设置
 执行者不递归委派。独立复核由明确风险或证据触发，并非每个任务都安排。
 无法保留必要模型、Fast 或 Reviewer 只读权限时，应报告该派发阻塞。
 
-**计划选项：** `plan --employee atlas-backend --difficulty micro` 映射现有 `luna` 档位，默认继承其安装设置。显式 `--effort low` 是仅覆盖本次思考强度的示例，合法性按所选模型核验；micro 不自动降低思考强度，不写全局设置、不改变员工身份。与安装档位不同的思考强度必须在运行时显式绑定；预览不能证明原生角色设置已改变。将 `atlas-backend` 替换为已有且匹配的员工 ID，详见[分流说明（英文）](docs/routing.md)。
+**计划选项：** `plan --employee office-assistant --difficulty micro` 映射现有 `luna` 档位，默认继承其安装设置。显式 `--effort low` 是仅覆盖本次思考强度的示例，合法性按所选模型核验；micro 不自动降低思考强度，不写全局设置、不改变员工身份。与安装档位不同的思考强度必须在运行时显式绑定；预览不能证明原生角色设置已改变。将 `office-assistant` 替换为已有且匹配的员工 ID，详见[分流说明（英文）](docs/routing.md)。
 
 <details>
 <summary>员工模板与技能计划</summary>
 
-| 模板 | 候选员工 |
+| 模板 | 自带员工 |
 | --- | --- |
 | `none` | 不添加员工卡 |
-| `development` | Iris（前端）、Atlas（后端）、Quinn（QA）、Sentry（复核） |
-| `writing` | Nova（写作） |
-| `office` | Clara（办公） |
-| `video` | Frame（视频） |
+| `basic` | 办公、写作、销售和通用助理 |
+| `office` | 办公助理 |
+| `writing` | 写作助理 |
+| `sales` | 销售助理 |
+| `assistant` | 通用助理 |
 
-模板只是候选卡，不等于已雇佣、已加载技能或有经验证明。
-旧命令 `employees --init --yes` 仍兼容，默认添加缺失的开发模板卡。
-例如，预览写作候选卡后再明确写入：
+安装所选模板即授权保存和使用其自带员工，无需再次初始化或雇佣确认。按任务匹配技能和执行设置；员工卡不证明技能已加载、个人经验已验证或外部权限已授予。新增其他专业员工仍需用户确认。
+普通安装默认 `basic`，升级只补缺失卡，同名卡保留原样；显式 `--starter none` 不创建，指定单类只添加该类。`employees --init --yes` 也可补齐四类基础卡。旧 `development` 和 `video` 模板不再提供；已有个人卡保留原样。
+例如，后续可选地预览并添加写作卡：
 
 ```sh
 npx --package ./open-jarvis-0.2.1.tgz open-jarvis employees --init --starter writing
 npx --package ./open-jarvis-0.2.1.tgz open-jarvis employees --init --starter writing --yes
-npx --package ./open-jarvis-0.2.1.tgz open-jarvis plan --employee nova-writer --difficulty standard --skill my-writing-skill
+npx --package ./open-jarvis-0.2.1.tgz open-jarvis plan --employee writing-assistant --difficulty standard --skill my-writing-skill
 ```
 
 `my-writing-skill` 是占位技能 ID，必须换为实际存在的技能；缺失时计划会报告阻塞。
@@ -166,11 +167,11 @@ npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open
 | 命令后缀 | 用途 |
 | --- | --- |
 | `audit` | 只读预览安装变更 |
-| `install --starter none` | 安装或升级，并保护备份 |
+| `install` | 安装或升级，保护备份并补齐缺失基础员工 |
 | `doctor` | 静态检查已安装文件 |
 | `rollback --manifest /path/to/manifest.json` | 按清单恢复一次安装 |
 | `employees --query writing` | 检索员工卡或预览模板初始化 |
-| `plan --employee nova-writer --difficulty standard` | 预览员工、技能及执行档位 |
+| `plan --employee writing-assistant --difficulty standard` | 预览员工、技能及执行档位 |
 | `export --out ./my-assets.jarvis.json.gz` | 写入新的资产归档 |
 | `import --from ./my-assets.jarvis.json.gz` | 预览资产归档，确认后导入 |
 

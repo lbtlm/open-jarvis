@@ -8,7 +8,7 @@ import { assetRoot } from './asset-root.mjs';
 import { platformAdapter, readExecutionProfile, checkNativeRoleCollisions } from './platforms/index.mjs';
 
 const safeId = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(value);
-export function seedEmployees({ home, assetsHome, apply = false, starter = 'development' }) {
+export function seedEmployees({ home, assetsHome, apply = false, starter = 'basic' }) {
   const ids = starterEmployees(starter);
   const source = fileURLToPath(new URL('../payload/employees/', import.meta.url));
   if (!ids.length) return { status: apply ? 'initialized' : 'preview', starter, created: [], candidates: [] };
@@ -33,7 +33,7 @@ export function seedEmployees({ home, assetsHome, apply = false, starter = 'deve
     }
   }
   return { status: apply ? 'initialized' : 'preview', starter, created: written, candidates: pending.map(f => f.path),
-    message: 'Existing cards are retained. Templates describe capabilities, not approval or verified experience. Employee cards are user-owned and independent of installer rollback.' };
+    message: 'Existing cards are retained. Built-in basic roles can be assigned within their responsibilities; they do not imply verified personal experience, native runtime registration, or permission for external actions. Employee cards are user-owned and independent of installer rollback.' };
 }
 function directory(path) {
   let cursor = resolve(path);

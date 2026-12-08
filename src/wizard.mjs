@@ -7,7 +7,7 @@ import { platformAdapter } from './platforms/index.mjs';
 const roles = Object.entries(profiles).map(([key, p]) => [key, p.label, p.model, p.effort]);
 const modelOptions = recommendedModels;
 
-export async function collectChoices({ initial, platform = 'codex', initialStarter = 'none', initialQmd, home, ask, write }) {
+export async function collectChoices({ initial, platform = 'codex', initialStarter = 'basic', initialQmd, home, ask, write }) {
   const adapter = platformAdapter(platform);
   const native = adapter.id !== 'codex';
   const choices = native ? ['inherit'] : modelOptions;
@@ -98,7 +98,7 @@ export async function collectChoices({ initial, platform = 'codex', initialStart
   return { models, starter, qmd, confirmed };
 }
 
-export async function runWizard(initial, { input = process.stdin, output = process.stdout, platform = 'codex', initialStarter = 'none', initialQmd, home } = {}) {
+export async function runWizard(initial, { input = process.stdin, output = process.stdout, platform = 'codex', initialStarter = 'basic', initialQmd, home } = {}) {
   const reader = createInterface({ input, output, terminal: Boolean(input.isTTY && output.isTTY), crlfDelay: Infinity });
   const lines = reader[Symbol.asyncIterator]();
   const cancelled = new Error('Setup cancelled. No configuration was changed.');

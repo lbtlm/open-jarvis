@@ -70,7 +70,7 @@ test('empty final confirmation declines installation', async () => {
   const answers = Array(21).fill('');
   const result = await collectChoices({ initial: {}, ask: async () => answers.shift(), write: () => {} });
   assert.equal(result.confirmed, false);
-  assert.equal(result.starter, 'none');
+  assert.equal(result.starter, 'basic');
   assert.deepEqual(result.models.simple, { model: 'gpt-6.1-terra', effort: 'high', fast: false });
   assert.deepEqual(result.models.terra, { model: 'gpt-6.1-sol', effort: 'medium', fast: false });
 });

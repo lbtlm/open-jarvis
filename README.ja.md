@@ -31,7 +31,7 @@ Open Jarvis は **Codex、WorkBuddy、Claude Code、Cursor** に統括エージ�
 npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open-jarvis-0.2.1.tgz open-jarvis install
 ```
 
-**Codex のターミナルウィザードで設定を選びます：** 統括と実行ロールのモデル、推論の強度、Fast、スタッフのテンプレート。既定のテンプレートは `none` なので、協働ルールから始めて必要なスタッフを追加できます。既存の設定を優先し、新規導入の統括には Astra / High を推奨します。Fast は別に選び、既定ではオフです。Ultra の自動有効化や Sol への自動切り替えは行いません。
+**Codex のターミナルウィザードで設定を選びます：** 統括と実行ロールのモデル、推論の強度、Fast、スタッフのテンプレート。既定のテンプレートは `basic` で、事務・執筆・営業・汎用アシスタントを自動保存し、担当範囲のタスクを直接割り当てられます。既存の設定を優先し、新規導入の統括には Astra / High を推奨します。Fast は別に選び、既定ではオフです。Ultra の自動有効化や Sol への自動切り替えは行いません。
 
 <details>
 <summary>pnpm の代替手順と確認済みローカルパッケージ</summary>
@@ -119,27 +119,28 @@ Fast はモデルや推論の強度とは別に選びます。モデルの利用
 実行担当は再帰的に委派しません。独立レビューは明示されたリスクや証拠に応じて行い、全タスクで必須ではありません。
 必要なモデル、Fast、Reviewer の読み取り専用権限を維持できない場合、その割り当てが実行できないことを報告します。
 
-**計画オプション：** `plan --employee atlas-backend --difficulty micro` は既存の `luna` プロファイルに対応し、導入済み設定を継承します。明示的な `--effort low` は今回だけ推論の強度を上書きする例で、選択モデルに対する有効性を確認します。micro は強度を自動的に下げず、全体設定やスタッフの身元も変更しません。導入済みプロファイルと強度が異なる場合は、実行時に明示的に設定する必要があります。プレビューはネイティブロールの設定変更を証明しません。`atlas-backend` は既存の適任スタッフ ID に置き換えてください。[振り分け（英語）](docs/routing.md)を参照してください。
+**計画オプション：** `plan --employee office-assistant --difficulty micro` は既存の `luna` プロファイルに対応し、導入済み設定を継承します。明示的な `--effort low` は今回だけ推論の強度を上書きする例で、選択モデルに対する有効性を確認します。micro は強度を自動的に下げず、全体設定やスタッフの身元も変更しません。導入済みプロファイルと強度が異なる場合は、実行時に明示的に設定する必要があります。プレビューはネイティブロールの設定変更を証明しません。`office-assistant` は既存の適任スタッフ ID に置き換えてください。[振り分け（英語）](docs/routing.md)を参照してください。
 
 <details>
 <summary>スタッフのテンプレートとスキル計画</summary>
 
-| テンプレート | 候補スタッフ |
+| テンプレート | 同梱スタッフ |
 | --- | --- |
 | `none` | スタッフカードを追加しない |
-| `development` | Iris（フロントエンド）、Atlas（バックエンド）、Quinn（QA）、Sentry（レビュー） |
-| `writing` | Nova（執筆） |
-| `office` | Clara（事務） |
-| `video` | Frame（動画） |
+| `basic` | 事務・執筆・営業・汎用アシスタント |
+| `office` | 事務アシスタント |
+| `writing` | 執筆アシスタント |
+| `sales` | 営業アシスタント |
+| `assistant` | 汎用アシスタント |
 
-テンプレートは候補カードです。採用済み、スキル読み込み済み、経験が検証済みという意味ではありません。
-従来の `employees --init --yes` も利用でき、既定では不足している開発テンプレートのカードを追加します。
-例えば、執筆の候補カードを確認してから明示的に書き込みます。
+選択したテンプレートの導入は、同梱スタッフの保存と担当範囲内での利用を承認します。初期化や採用の再確認は不要です。スキルと実行設定はタスクごとに選びます。カードはスキルの読み込み、経験の検証、外部操作権限を証明しません。別の専門スタッフの追加には引き続きユーザーの承認が必要です。
+通常の導入は `basic` が既定で、更新時は不足カードのみ追加し、同じ ID のカードを保持します。`--starter none` は追加せず、単一カテゴリの指定も可能です。`employees --init --yes` でも不足する基本カードを追加できます。旧 `development` と `video` は利用できません。既存カードは保持されます。
+後から任意で執筆カードを追加する場合は、確認してから保存できます。
 
 ```sh
 npx --package ./open-jarvis-0.2.1.tgz open-jarvis employees --init --starter writing
 npx --package ./open-jarvis-0.2.1.tgz open-jarvis employees --init --starter writing --yes
-npx --package ./open-jarvis-0.2.1.tgz open-jarvis plan --employee nova-writer --difficulty standard --skill my-writing-skill
+npx --package ./open-jarvis-0.2.1.tgz open-jarvis plan --employee writing-assistant --difficulty standard --skill my-writing-skill
 ```
 
 `my-writing-skill` は例示用のスキル ID です。実在するスキルに置き換えてください。不足している場合、計画は実行不可として報告されます。
@@ -166,11 +167,11 @@ npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.2.1/open
 | コマンドの末尾部分 | 用途 |
 | --- | --- |
 | `audit` | 書き込まずにインストール変更を確認 |
-| `install --starter none` | バックアップを保護して導入・更新 |
+| `install` | バックアップを保護して導入・更新し、不足する基本スタッフを追加 |
 | `doctor` | 導入済みファイルを静的に検査 |
 | `rollback --manifest /path/to/manifest.json` | マニフェストを使って 1 回分の導入を戻す |
 | `employees --query writing` | スタッフカードを検索、またはテンプレート追加を確認 |
-| `plan --employee nova-writer --difficulty standard` | スタッフ、スキル、実行プロファイルを確認 |
+| `plan --employee writing-assistant --difficulty standard` | スタッフ、スキル、実行プロファイルを確認 |
 | `export --out ./my-assets.jarvis.json.gz` | 新しい資産アーカイブを作成 |
 | `import --from ./my-assets.jarvis.json.gz` | 適用前に資産アーカイブを確認 |
 

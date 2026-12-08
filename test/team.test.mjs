@@ -40,9 +40,23 @@ test('seed previews and creates only missing employee templates', t => {
   writeFileSync(existing, 'User approved Quinn card');
   const preview = seedEmployees({ home });
   assert.equal(preview.status, 'preview');
-  assert.ok(preview.candidates.some(path => path.endsWith('atlas-backend.md')));
+  assert.ok(preview.candidates.some(path => path.endsWith('office-assistant.md')));
   assert.equal(preview.candidates.some(path => path.endsWith('quinn-qa.md')), false);
   const seeded = seedEmployees({ home, apply: true });
+  role(home, 'simple');
+  for (const [id, label] of [
+    ['office-assistant', '办公助理'], ['writing-assistant', '写作助理'],
+    ['sales-assistant', '销售助理'], ['general-assistant', '通用助理'],
+  ]) {
+    const [match] = listEmployees({ home, query: id });
+    assert.equal(match.name, label);
+    assert.equal(match.profession, label);
+    assert.deepEqual(match.skills, []);
+    const plan = planTask({ home, employee: id, difficulty: 'standard' });
+    assert.equal(plan.employee.name, label);
+    assert.equal(plan.employee.profession, label);
+    assert.equal(plan.dispatched, false);
+  }
   assert.equal(seeded.status, 'initialized');
   assert.ok(seeded.created.length > 0);
   assert.equal(readFileSync(existing, 'utf8'), 'User approved Quinn card');

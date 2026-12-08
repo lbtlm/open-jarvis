@@ -12,12 +12,12 @@ function fixture(t) {
   return join(root, 'home');
 }
 
-test('starter names map to the approved cards only', () => {
+test('starter names map to the four candidate roles only', () => {
   assert.deepEqual(starters, {
-    none: [], development: ['iris-frontend', 'atlas-backend', 'quinn-qa', 'sentry-review'],
-    writing: ['nova-writer'], office: ['clara-office'], video: ['frame-video'],
+    none: [], basic: ['office-assistant', 'writing-assistant', 'sales-assistant', 'general-assistant'],
+    office: ['office-assistant'], writing: ['writing-assistant'], sales: ['sales-assistant'], assistant: ['general-assistant'],
   });
-  assert.throws(() => starterEmployees('unknown'), /Choose starter/);
+  for (const removed of ['unknown', 'development', 'video']) assert.throws(() => starterEmployees(removed), /Choose starter/);
   assert.throws(() => starterEmployees('toString'), /Choose starter/);
 });
 
@@ -35,11 +35,14 @@ for (const [starter, ids] of Object.entries(starters)) {
     }
     const root = join(home, 'jarvis', 'employees');
     assert.deepEqual(readdirSync(root).sort(), ids.map(id => `${id}.md`).sort());
+    const legacy = join(root, 'atlas-backend.md');
+    writeFileSync(legacy, 'Existing personal card');
     const existing = join(root, `${ids[0]}.md`);
     writeFileSync(existing, 'User card');
     const repeat = seedEmployees({ home, starter, apply: true });
     assert.deepEqual(repeat.created, []);
     assert.equal(readFileSync(existing, 'utf8'), 'User card');
+    assert.equal(readFileSync(legacy, 'utf8'), 'Existing personal card');
   });
 }
 
