@@ -1,3 +1,5 @@
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
 name = "jarvis_terra"
 description = "调查与设计档：处理不确定机制、需求澄清和跨模块设计，保留 terra 兼容标识。"
 developer_instructions = """

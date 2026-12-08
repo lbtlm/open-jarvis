@@ -1,3 +1,5 @@
+model = "gpt-6.2-astra"
+model_reasoning_effort = "high"
 name = "jarvis_sol"
 description = "处理多重约束、依赖取舍或关键风险的复杂任务；不限领域。"
 developer_instructions = """

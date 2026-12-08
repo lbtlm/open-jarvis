@@ -14,9 +14,9 @@ Jarvis 的主控负责决定是否派发、检查授权、监督执行和最终�
 
 通常使用当前任务的子代理；用户明确要求独立任务时，该任务可直接承载获批员工。两种方式都必须展示同样的派发信息，但独立任务不会自动套用 `jarvis_terra` 等子代理配置。设置无法绑定时说明阻塞，不能悄悄用主控 Astra 顶替。
 
-每位员工及子代理（含 Reviewer）统一展示为 **员工名 · 职位｜主题**，例如 `Atlas · 后端工程师｜导入诊断`，用于派发、实质进展、交接、提交和主控验收。姓名和职位随获批岗位保持稳定，主题描述本次具体工作，语言跟随用户。确有需要且含义已核实时附 `Issue #449`、`v5.1.5` 等标识，不使用含义不明的裸数字。头像/icon 可选，不要求新增图片、安装依赖或岗位字段，也不能凭客户端图标判断员工身份。
+每位员工及子代理（含 Reviewer）统一展示为 **员工名 · 职位｜主题**，例如 `办公助理｜整理报表`，用于派发、实质进展、交接、提交和主控验收。姓名和职位随获批岗位保持稳定，主题描述本次具体工作，语言跟随用户。确有需要且含义已核实时附 `Issue #449`、`v5.1.5` 等标识，不使用含义不明的裸数字。头像/icon 可选，不要求新增图片、安装依赖或岗位字段，也不能凭客户端图标判断员工身份。
 
-同一员工可有多个实例；显示名称、真实运行 ID、内部执行档位及请求/核验设置分别记录。受工具字符限制的 `task_name` 使用 `atlas_backend_import_diagnosis_01` 等合法标识，与展示名称建立映射。工具支持标题时使用上述格式，否则在对话中展示；不保证客户端标签、头像或旧代理改名。使用“常规”等可读档位，`jarvis_terra` 等兼容标识仅放技术映射详情。完整细则见[员工命名](../payload/skills/jarvis-orchestrator/references/employees.md#employee-names-and-runtime-identity)。
+同一员工可有多个实例；显示名称、真实运行 ID、内部执行档位及请求/核验设置分别记录。受工具字符限制的 `task_name` 使用 `office_assistant_report_01` 等合法标识，与展示名称建立映射。工具支持标题时使用上述格式，否则在对话中展示；不保证客户端标签、头像或旧代理改名。使用“常规”等可读档位，`jarvis_terra` 等兼容标识仅放技术映射详情。完整细则见[员工命名](../payload/skills/jarvis-orchestrator/references/employees.md#employee-names-and-runtime-identity)。
 
 可见派发记录只需一行：**员工名 · 职位｜主题 — 任务档位 · 范围与验收 · Skills · 模型/强度/Fast · 子代理或独立任务 · 验收主控**。派发后补真实 ID 与设置核验状态，交付时报告实际使用的技能、结果和证据。最多三个同时执行的员工按主控管理的两种派发方式合计；全局子代理上限并不自动限制独立用户任务。
 
@@ -25,7 +25,7 @@ Jarvis 的主控负责决定是否派发、检查授权、监督执行和最终�
 ## 流程 / Flow
 
 1. 先用领域和关键词查询已有岗位卡。候选数没有固定上限；用户决定实际并发，最多同时三个子代理（含 Reviewer、不含主控），并服从更低的 Codex 有效上限。
-2. 新岗位建议必须给出姓名、职责、文件或功能范围、验收、适用技能路径，以及本次模型、思考强度、Fast 和选择原因。用户批准后，主控才按已加载角色或能保留实际配置的显式兼容路径派发。
+2. 安装所选自带员工已获职责范围内的保存和使用授权，无需再次初始化或雇佣确认。其他新岗位建议必须给出姓名、职责、文件或功能范围、验收、适用技能路径，以及本次模型、思考强度、Fast 和选择原因。用户批准后，主控才按已加载角色或能保留实际配置的显式兼容路径派发。
 3. 岗位卡不等同于原生 `agent_type`，也不能宣称运行时已热加载。若原生角色不可用，只有能保留实际模型、思考强度、Fast、sandbox、权限和所需技能约束的兼容路径才可使用；否则交回主控。
 4. 新任务不会自动新增永久员工。旧实例只能在同专业、同项目相关上下文中复用；已批准的范围内无需重复询问。
 5. 收尾时只有产生新价值才询问保存员工、保存技能、两者或都不保存。保存岗位卡必须获得用户批准：项目保存到 `.jarvis/employees/<id>.md`，只有用户明确个人复用时才保存到 `CODEX_HOME/jarvis/employees/<id>.md`。
@@ -51,21 +51,21 @@ Jarvis 自身要求 Node.js 22+，不因本流程新增运行时依赖。Vercel 
 
 ## Example
 
-示例岗位卡见 [Iris 前端工程师](../payload/skills/jarvis-orchestrator/references/employee-card.md)。它是待选的 Markdown 模板，不代表 Iris 已获批准、已保存或已注册。上游角色内容如需导入，应记录具体源文件、commit/version 和许可证。
+示例岗位卡见 [通用助理](../payload/skills/jarvis-orchestrator/references/employee-card.md)。普通安装按所选模板保存自带员工并授权职责范围内使用，无需再次雇佣确认；岗位卡不证明原生代理已注册或个人经验已验证。上游角色内容如需导入，应记录具体源文件、commit/version 和许可证。
 
 ---
 
 Jarvis keeps the controller responsible for dispatch, authorization checks, supervision, and final acceptance. [Agency Agents](https://github.com/msitarzewski/agency-agents) is a reference source for specialist templates, not a full framework that installs, registers, or hires anyone automatically. A card is readable Markdown: it records specialist responsibility, scope, boundaries, skill paths, and acceptance. The task contract separately carries the current model, effort, Fast, permissions, and side-effect limits. This lean flow installs no standalone app or full framework and adds only card search and assignment preview, without a management service or database.
 
-Ordinary Q&A and single-step lookups stay Direct. Assign code changes, including micro-edits, to a suitable employee unless the user explicitly requests a direct edit; keep non-code micro-edit acceptance proportionate. Establish capability fit for the domain, deliverable, languages, methods/tools and permissions before preferring an existing approved employee. Difficulty, model, effort and Fast are settings for this assignment. State one concrete fit reason and any material gap. Approval, idle status and model strength do not establish a missing specialty. For example, backend expertise alone is not evidence of Chinese/English/Japanese editing ability; propose a task-scoped language specialist when no suitable employee exists. New candidates may be approved with explicit unverified abilities and meaningful acceptance checks, without invented prior experience. Card reuse and runtime-instance reuse are separate decisions. Candidate counts are uncapped, while the user chooses actual concurrency up to three simultaneous subagents including Reviewer and excluding the controller, subject to a lower effective Codex limit. A proposal must state the employee name, responsibility, owned scope, acceptance, applicable skill paths, current model, effort, Fast setting, and rationale. It requires approval before dispatch.
+Ordinary Q&A and single-step lookups stay Direct. Assign code changes, including micro-edits, to a suitable employee unless the user explicitly requests a direct edit; keep non-code micro-edit acceptance proportionate. Establish capability fit for the domain, deliverable, languages, methods/tools and permissions before preferring an existing approved employee. Difficulty, model, effort and Fast are settings for this assignment. State one concrete fit reason and any material gap. Approval, idle status and model strength do not establish a missing specialty. For example, backend expertise alone is not evidence of Chinese/English/Japanese editing ability; propose a task-scoped language specialist when no suitable employee exists. New candidates may be approved with explicit unverified abilities and meaningful acceptance checks, without invented prior experience. Card reuse and runtime-instance reuse are separate decisions. Candidate counts are uncapped, while the user chooses actual concurrency up to three simultaneous subagents including Reviewer and excluding the controller, subject to a lower effective Codex limit. A proposal must state the employee name, responsibility, owned scope, acceptance, applicable skill paths, current model, effort, Fast setting, and rationale. New specialists require approval before dispatch; selected included employees are already covered by the installation choice within their responsibilities.
 
 Every employee/subagent, including Reviewer, uses `Employee name · Profession | Topic` in dispatch, substantive progress, handoff, submission and controller acceptance; for example `Orion · Architect | Module boundaries`. Keep the approved name and profession stable, use the user's language, and make the topic specific to the assignment. Include identifiers only when useful and their meaning is verified, such as `Issue #449` or `v5.1.5`, rather than ambiguous bare numbers. Avatars/icons are optional and require no new asset, dependency or card field; client icons do not establish employee identity.
 
-Multiple instances may share an employee name: record the real runtime ID, internal execution profile and requested/verified settings separately. For constrained tool identifiers, use a valid task name such as `atlas_backend_import_diagnosis_01` and map it to the display label. Use the label as a title where supported; otherwise show it in conversation without promising client labels, avatars or existing-agent renaming. Use readable lanes such as Standard and keep compatibility keys such as `jarvis_terra` in technical mapping details. See the authoritative [naming rules](../payload/skills/jarvis-orchestrator/references/employees.md#employee-names-and-runtime-identity).
+Multiple instances may share an employee name: record the real runtime ID, internal execution profile and requested/verified settings separately. For constrained tool identifiers, use a valid task name such as `office_assistant_report_01` and map it to the display label. Use the label as a title where supported; otherwise show it in conversation without promising client labels, avatars or existing-agent renaming. Use readable lanes such as Standard and keep compatibility keys such as `jarvis_terra` in technical mapping details. See the authoritative [naming rules](../payload/skills/jarvis-orchestrator/references/employees.md#employee-names-and-runtime-identity).
 
 An employee card is not a native `agent_type` and cannot claim hot reload. A compatibility path is allowed only when it preserves the actual model, effort, Fast, sandbox, permissions, and required skill constraints; otherwise return the decision to the controller. New tasks do not create permanent employees automatically. Reuse a completed instance only for relevant same-specialty, same-project context. Save a card only after user approval: `.jarvis/employees/<id>.md` for the project, or `CODEX_HOME/jarvis/employees/<id>.md` only for explicitly requested personal reuse. Ask whether to save the employee, skill, both, or neither only when closeout created new value.
 
-Prefer existing skills. Without approval for a specific external option, search and preview only with `npx skills find "query"` and `npx skills add owner/repo --list`. After approval, install a single project skill with `npx skills add owner/repo --skill skill-name --agent codex`; add `--global` only for explicitly requested personal reuse. No command parameter substitutes for concrete user approval, and an approval that remains valid does not need to be requested again. Installing a package never hires, registers, or saves an employee.
+Prefer existing skills. Without approval for a specific external option, search and preview only with `npx skills find "query"` and `npx skills add owner/repo --list`. After approval, install a single project skill with `npx skills add owner/repo --skill skill-name --agent codex`; add `--global` only for explicitly requested personal reuse. No command parameter substitutes for concrete user approval, and an approval that remains valid does not need to be requested again. Installing an external skill package never hires, registers, or saves an employee. Jarvis installation separately saves and authorizes its selected included employees within their responsibilities.
 
 Jarvis requires Node.js 22+ and adds no runtime dependency for this flow. Vercel Skills CLI is an optional external command and may require a higher Node.js version of its own. Use a runtime that satisfies the command's requirement; do not upgrade global Node.js merely to search for or install a skill.
 
@@ -75,6 +75,6 @@ Choose micro, light/simple, standard or complex by actual impact and risk, not l
 
 ## 通用模板与沉淀
 
-安装默认不选员工模板；通过 `--starter development|writing|office|video|none` 按需选择。`employees --init` 不带 starter 仍保留旧版开发模板行为。模板只添加候选卡，不雇佣员工或安装技能。用户私有专用员工保持原样。
+普通安装默认 `basic`，自动保存办公、写作、销售和通用助理四类员工，可在职责范围直接派任务，无需另一次初始化或雇佣确认。显式 `--starter none` 不创建，`office|writing|sales|assistant` 只选单类；升级只补缺失卡，同名卡保持原样。`employees --init` 也默认 basic。安装选择授权所选自带员工的保存和范围内使用，不证明个人经验、技能加载或外部权限；新增其他专业员工仍需用户确认。旧 development/video 不再提供，不会映射到其他职业，用户私有专用员工保持原样。
 
 新增资产的候选、验证、用户决定、保存及复用见[资产自进化](asset-evolution.md)。

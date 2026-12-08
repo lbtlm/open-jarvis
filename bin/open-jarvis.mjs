@@ -35,6 +35,10 @@ Options:
   --employee ID              Saved employee for plan
   --difficulty LEVEL         micro|light|simple|standard|investigation|complex
   --effort LEVEL             Task effort override for plan; defaults to installed effort
+  --prompt TEXT              Complete owned scope/context/acceptance for native plan calls
+  --model MODEL              Antigravity dynamic tier: inherit|flash_lite|flash|pro (plan)
+  --workspace MODE           Antigravity inherit|branch|share (plan; default inherit)
+  --type-name NAME           Antigravity self|research|browser or custom definition name
   --risk LEVEL               normal|critical (critical selects Complex and requests review)
   --skill ID                 Local task skill; card or temporary binding (repeatable)
   --experience SCOPE:ID[@SHA256]  Select current approved experience for plan (repeatable)
@@ -45,11 +49,11 @@ Options:
   --ref SCOPE:ID[@SHA256]     Show a formal experience record
   --source-sha256 HEX        Apply only the candidate reviewed in approve preview
   --expected-sha256 HEX      Required current digest for an experience update
-  --starter TEMPLATE         none|development|writing|office|video (install or employees --init)
+  --starter TEMPLATE         none|basic|office|writing|sales|assistant (install or employees --init)
   --out FILE                 New export archive; never overwritten
   --from FILE                Archive to import; preview unless --yes
   --skill-root PATH          Replace default export roots (repeatable)
-  --platform NAME            codex (default), workbuddy, claude-code or cursor
+  --platform NAME            codex (default)|workbuddy|claude-code|cursor|antigravity|gemini-cli
   --home PATH                Native platform home (Codex retains CODEX_HOME)
   --assets-home PATH         Shared employees/experience root (or JARVIS_HOME)
   --controller-effort LEVEL  Explicitly select the main reasoning effort
@@ -71,7 +75,7 @@ On a terminal, install asks for models, effort, Fast, starter and optional QMD.
 QMD defaults off. Opt-in downloads platform native dependencies and may take time.
 QMD files/caches/config stay in its directory. Models, asset indexes, drivers and
 the full CUDA Toolkit are separate steps; existing QMD connections are preserved.
-Install defaults to no employee cards; employees --init defaults to development.
+Install and employees --init default to the four basic employee cards. Legacy development and video starters are unavailable.
 Noninteractive install requires --yes; --json never starts prompts.
 Existing controller effort is preserved; a fresh installation recommends High.
 Run audit before install. Restart/reopen Codex and verify actual role dispatch.
@@ -88,25 +92,10 @@ function output(result, json) {
   console.log(JSON.stringify(result, null, 2));
 }
 
-function installWithStarter(options, starter) {
-  // Check local template sources and destination paths before changing configuration.
-  seedEmployees({ ...options, starter });
-  const installation = install(options);
-  try {
-    return { ...installation, employees: seedEmployees({ ...options, starter, apply: true }) };
-  } catch (error) {
-    process.exitCode = 1;
-    return { status: 'partial', installation, manifest: installation.manifest ?? null,
-      employees: { status: 'error', starter, message: error.message },
-      message: installation.status === 'already-installed'
-        ? 'Jarvis was already installed; no new installation backup was created this run. Employee initialization failed. Cards are user-owned and outside installer rollback.'
-        : 'Jarvis installation succeeded, but employee initialization failed. Configuration was changed; employee cards are user-owned and outside installer rollback.' };
-  }
-}
-
 function installWithOptionalQmd(options, starter, qmd) {
   if (qmd) previewQmd({ ...qmd, home: options.home });
-  const installation = installWithStarter(options, starter);
+  const installation = install({ ...options, starter });
+  if (installation.status === 'partial') process.exitCode = 1;
   if (!qmd || installation.status === 'partial') return installation;
   let engine;
   try { engine = installQmd({ ...qmd, home: options.home }); }
@@ -130,6 +119,7 @@ try {
       project: { type: 'string' }, query: { type: 'string' }, init: { type: 'boolean' },
       starter: { type: 'string' },
       employee: { type: 'string' }, difficulty: { type: 'string' }, effort: { type: 'string' }, risk: { type: 'string' },
+      prompt: { type: 'string' }, model: { type: 'string' }, workspace: { type: 'string' }, 'type-name': { type: 'string' },
       skill: { type: 'string', multiple: true }, out: { type: 'string' }, from: { type: 'string' },
       experience: { type: 'string', multiple: true }, format: { type: 'string' },
       id: { type: 'string' }, title: { type: 'string' }, scope: { type: 'string' }, ref: { type: 'string' },
@@ -178,7 +168,7 @@ try {
     }
     if (command !== 'install' && values.interactive) throw new Error('--interactive is only valid for install.');
     if (values.yes && !['install', 'import', 'employees'].includes(command) && !(experienceCommand && positionals[1] === 'approve')) throw new Error('--yes is only valid for install, import, employees --init or experience approve.');
-    const allowed = {project:['employees','plan','export','import','experience'],query:['employees','experience'],init:['employees'],employee:['plan'],difficulty:['plan'],effort:['plan'],risk:['plan'],skill:['plan'],experience:['plan'],format:['plan'],out:['export','experience'],from:['import','experience'],'skill-root':['export'],id:['experience'],title:['experience'],scope:['experience'],ref:['experience'],tag:['experience'],contributor:['experience'],'source-sha256':['experience'],'expected-sha256':['experience']};
+    const allowed = {prompt:['plan'],model:['plan'],workspace:['plan'],'type-name':['plan'],project:['employees','plan','export','import','experience'],query:['employees','experience'],init:['employees'],employee:['plan'],difficulty:['plan'],effort:['plan'],risk:['plan'],skill:['plan'],experience:['plan'],format:['plan'],out:['export','experience'],from:['import','experience'],'skill-root':['export'],id:['experience'],title:['experience'],scope:['experience'],ref:['experience'],tag:['experience'],contributor:['experience'],'source-sha256':['experience'],'expected-sha256':['experience']};
     for (const [flag, commands] of Object.entries(allowed)) if (values[flag] !== undefined && !commands.includes(command)) throw new Error(`--${flag} is not valid for ${command}.`);
     if (values.format !== undefined && (values.format !== 'markdown' || json)) throw new Error('--format must be markdown and cannot be combined with --json.');
     if (experienceCommand) {
@@ -218,8 +208,8 @@ try {
     if (['employees', 'plan', 'export', 'import', 'experience'].includes(command)) {
       const scoped = { home: options.home, assetsHome: options.assetsHome, platform: options.platform, ...(values.project ? { project: resolve(values.project) } : {}) };
       let result;
-      if (command === 'employees') result = values.init ? { ...seedEmployees({ ...scoped, starter: values.starter ?? 'development', apply: !!values.yes }), assetsHome: options.assetsHome } : { status: 'listed', assetsHome: options.assetsHome, employees: listEmployees({ ...scoped, query: values.query }) };
-      if (command === 'plan') result = planTask({ ...scoped, employee: values.employee, difficulty: values.difficulty, effort: values.effort, risk: values.risk, skills: values.skill, experiences: values.experience });
+      if (command === 'employees') result = values.init ? { ...seedEmployees({ ...scoped, starter: values.starter ?? 'basic', apply: !!values.yes }), assetsHome: options.assetsHome } : { status: 'listed', assetsHome: options.assetsHome, employees: listEmployees({ ...scoped, query: values.query }) };
+      if (command === 'plan') result = planTask({ ...scoped, employee: values.employee, difficulty: values.difficulty, effort: values.effort, risk: values.risk, skills: values.skill, experiences: values.experience, prompt: values.prompt, model: values.model, workspace: values.workspace, typeName: values['type-name'] });
       if (command === 'experience') {
         const experienceOptions = { ...scoped, id: values.id, title: values.title, scope: values.scope, tags: values.tag, contributors: values.contributor,
           out: values.out ? resolve(values.out) : undefined, from: values.from ? resolve(values.from) : undefined, ref: values.ref, query: values.query,
@@ -240,7 +230,7 @@ try {
       }
       const proposed = recommend(options);
       console.log(`${adapter.id} home: ${options.home}\nShared assets: ${options.assetsHome}`);
-      const choices = await runWizard(proposed.models, { platform: adapter.id, initialStarter: values.starter ?? 'none', initialQmd: qmdOptions, home: options.home });
+      const choices = await runWizard(proposed.models, { platform: adapter.id, initialStarter: values.starter ?? 'basic', initialQmd: qmdOptions, home: options.home });
       if (!choices.confirmed) {
         output({ status: 'cancelled', message: 'No configuration was changed.' }, false);
       } else {
@@ -253,7 +243,7 @@ try {
       if (command === 'audit' || (command === 'install' && values.yes)) {
         options.models = recommend(options).models;
       }
-      const result = command === 'install' ? installWithOptionalQmd(options, values.starter ?? 'none', qmdOptions) : { audit, doctor, rollback }[command](options);
+      const result = command === 'install' ? installWithOptionalQmd(options, values.starter ?? 'basic', qmdOptions) : { audit, doctor, rollback }[command](options);
       output(result, json);
       if (command === 'doctor' && result.ok === false) process.exitCode = 1;
     }

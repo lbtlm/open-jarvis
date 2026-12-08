@@ -1,7 +1,7 @@
 {
   "name": "open-jarvis",
-  "version": "0.2.1",
-  "description": "Install Jarvis workflows for Codex, WorkBuddy, Claude Code and Cursor with shared employee and experience assets.",
+  "version": "0.3.0",
+  "description": "Install Jarvis workflows for Codex, WorkBuddy, Claude Code, Cursor, Antigravity and Gemini CLI with shared employee and experience assets.",
   "type": "module",
   "bin": { "open-jarvis": "bin/open-jarvis.mjs" },
   "engines": { "node": ">=22" },
@@ -9,14 +9,14 @@
   "repository": { "type": "git", "url": "git+https://github.com/lbtlm/open-jarvis.git" },
   "homepage": "https://github.com/lbtlm/open-jarvis#readme",
   "bugs": { "url": "https://github.com/lbtlm/open-jarvis/issues" },
-  "keywords": ["codex", "workbuddy", "claude-code", "cursor", "jarvis", "agents", "orchestration", "cli"],
-  "files": ["bin/", "src/", "payload/", "docs/", "README.en.md", "README.zh-CN.md", "README.ja.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md"],
+  "keywords": ["codex", "workbuddy", "claude-code", "cursor", "antigravity", "gemini-cli", "jarvis", "agents", "orchestration", "cli"],
+  "files": ["bin/", "src/", "payload/AGENTS.block.md", "payload/agents/", "payload/skills/", "payload/employees/general-assistant.md", "payload/employees/office-assistant.md", "payload/employees/sales-assistant.md", "payload/employees/writing-assistant.md", "docs/asset-evolution.md", "docs/compatibility.md", "docs/employees.md", "docs/experience.md", "docs/models.example.json", "docs/multi-platform.md", "docs/releasing.md", "docs/routing.md", "docs/upgrading.md", "docs/validation.md", "README.en.md", "README.zh-CN.md", "README.ja.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md"],
   "scripts": {
     "test": "node --test",
     "test:package": "node scripts/smoke-package.mjs",
     "test:package:pnpm": "node scripts/smoke-package.mjs --pnpm",
     "test:runtime": "node scripts/check-runtime.mjs",
-    "check": "node --check bin/open-jarvis.mjs && node --check src/installer.mjs && node --check src/wizard.mjs && node --check src/profiles.mjs && node --check src/team.mjs && node --check src/assets.mjs && node --check src/asset-paths.mjs && node --check src/experience.mjs && node --check src/qmd.mjs && node --check src/asset-root.mjs && node --check src/platforms/index.mjs && node --check src/platforms/codex.mjs",
+    "check": "node --check bin/open-jarvis.mjs && node --check src/installer.mjs && node --check src/wizard.mjs && node --check src/profiles.mjs && node --check src/team.mjs && node --check src/assets.mjs && node --check src/asset-paths.mjs && node --check src/experience.mjs && node --check src/qmd.mjs && node --check src/asset-root.mjs && node --check src/platforms/index.mjs && node --check src/platforms/codex.mjs && node --check src/platforms/google.mjs && node --check scripts/smoke-package.mjs && node --check scripts/check-runtime.mjs",
     "prepack": "npm run check && npm test"
   },
   "dependencies": { "smol-toml": "1.9.1" }
