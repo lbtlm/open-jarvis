@@ -4,28 +4,35 @@ import { parse as parseToml } from 'smol-toml';
 import { readFileSync, existsSync, readdirSync, openSync, readSync, closeSync } from 'node:fs';
 import { checkAncestors } from '../asset-paths.mjs';
 import { roleKeys, supportedEfforts } from '../profiles.mjs';
+import { googleRoleMetadata, validateGoogleRole } from './google.mjs';
+export { nativeDispatch } from './google.mjs';
 
 const definitions = {
   codex: { directory: '.codex', instructions: 'AGENTS.md', extension: 'toml', reviewer: 'sandbox-requested', efforts: null, fast: true },
   workbuddy: { directory: '.codebuddy', instructions: 'CODEBUDDY.md', extension: 'md', reviewer: 'tools-restricted', efforts: ['low', 'medium', 'high'], fast: false },
   'claude-code': { directory: '.claude', instructions: 'CLAUDE.md', extension: 'md', reviewer: 'tools-restricted', efforts: ['low', 'medium', 'high', 'max'], fast: false },
   cursor: { directory: '.cursor', instructions: 'jarvis-instructions.md', extension: 'md', reviewer: 'readonly-requested', efforts: ['low', 'medium', 'high'], fast: true },
+  antigravity: { directory: '.gemini/config', instructions: 'AGENTS.md', extension: 'md', reviewer: 'tools-restricted', efforts: [], fast: false, models: ['inherit', 'flash', 'pro'], skillName: 'jarvis-orchestrator-antigravity' },
+  'gemini-cli': { directory: '.gemini', instructions: 'GEMINI.md', extension: 'md', reviewer: 'tools-restricted', efforts: [], fast: false, skillName: 'jarvis-orchestrator-gemini' },
 };
 
 export function platformAdapter(value = 'codex') {
-  const id = ({ claude: 'claude-code', codebuddy: 'workbuddy' })[value] ?? value;
-  if (!Object.hasOwn(definitions, id)) throw new Error('Choose platform: codex, workbuddy, claude-code or cursor.');
+  const id = ({ claude: 'claude-code', codebuddy: 'workbuddy', gemini: 'gemini-cli' })[value] ?? value;
+  if (!Object.hasOwn(definitions, id)) throw new Error('Choose platform: codex, workbuddy, claude-code, cursor, antigravity or gemini-cli.');
   const data = definitions[id];
   return {
     id, ...data,
+    skillName: data.skillName ?? 'jarvis-orchestrator',
+    skillPath: path => path.replace('skills/jarvis-orchestrator', `skills/${data.skillName ?? 'jarvis-orchestrator'}`),
     defaultHome: (env = process.env) => id === 'codex' ? env.CODEX_HOME ?? join(homedir(), data.directory) : join(homedir(), data.directory),
     roleName: key => `jarvis${id === 'codex' ? '_' : '-'}${key}`,
     rolePath: key => `agents/jarvis${id === 'codex' ? '_' : '-'}${key}.${data.extension}`,
     skillRoots: (home, project) => [...(id === 'codex'
       ? [project && join(project, '.agents/skills'), project && join(project, '.codex/skills')]
+      : id === 'antigravity' ? [project && join(project, '.agents/skills')]
       : [project && join(project, data.directory, 'skills'), project && join(project, '.agents/skills')]),
       join(home, 'skills'), join(dirname(home), '.agents/skills')].filter(Boolean),
-    capabilities: { nativeProfiles: true, model: 'configuration-only', effort: 'model-dependent', fast: data.fast ? 'model-dependent' : 'unsupported', reviewer: data.reviewer, activation: id === 'cursor' ? '/jarvis-orchestrator' : 'native-instructions', runtimeVerified: false },
+    capabilities: { nativeProfiles: true, model: 'configuration-only', effort: data.efforts?.length === 0 ? 'unsupported' : 'model-dependent', fast: data.fast ? 'model-dependent' : 'unsupported', reviewer: data.reviewer, activation: id === 'cursor' ? '/jarvis-orchestrator' : 'native-instructions', runtimeVerified: false },
   };
 }
 
@@ -51,6 +58,7 @@ export function nativeModels(adapter, overrides, base, controllerEffort) {
   for (const [key, value] of Object.entries(result)) {
     if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(k => !['model', 'effort', 'fast'].includes(k))) throw new Error(`Invalid settings for ${key}.`);
     if (typeof value.model !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(value.model)) throw new Error(`Invalid model for ${key}; use a model ID or inherit.`);
+    if (adapter.models && !adapter.models.includes(value.model)) throw new Error(`Unsupported ${adapter.id} static agent model: ${value.model}; choose ${adapter.models.join(', ')}. Dynamic dispatch has a separate model contract.`);
     if (value.effort !== undefined && !adapter.efforts.includes(value.effort)) throw new Error(`Unsupported ${adapter.id} effort: ${value.effort}.`);
     if (value.fast !== undefined && (typeof value.fast !== 'boolean' || !adapter.fast)) throw new Error(`Fast cannot be expressed for ${adapter.id}.`);
     if (value.model === 'inherit' && (value.effort !== undefined || value.fast !== undefined)) throw new Error(`Select an explicit model before setting effort or Fast for ${key}.`);
@@ -114,7 +122,7 @@ export function renderNativeRole(adapter, key, source, settings) {
     const options = [...(settings.effort !== undefined ? [`effort=${settings.effort}`] : []), ...(settings.fast !== undefined ? [`fast=${settings.fast}`] : [])];
     model += `[${options.join(',')}]`;
   }
-  const metadata = { name: adapter.roleName(key), description: role.description, model,
+  const metadata = googleRoleMetadata(adapter, key, role, model) ?? { name: adapter.roleName(key), description: role.description, model,
     ...(adapter.id !== 'cursor' && settings.effort !== undefined ? { effort: settings.effort } : {}),
     ...(key === 'reviewer' ? adapter.id === 'cursor' ? { readonly: true } : { tools: 'Read, Grep, Glob', permissionMode: 'default' } : {}),
   };
@@ -154,6 +162,7 @@ export function readExecutionProfile(adapter, home, key) {
     }
   }
   nativeModels(adapter, { [key]: settings });
-  if (key === 'reviewer' && (adapter.id === 'cursor' ? metadata.readonly !== true : metadata.tools !== 'Read, Grep, Glob' || metadata.permissionMode !== 'default')) throw new Error('Reviewer tool restrictions differ from the installed contract.');
+  if (['antigravity', 'gemini-cli'].includes(adapter.id)) validateGoogleRole(adapter, key, metadata);
+  else if (key === 'reviewer' && (adapter.id === 'cursor' ? metadata.readonly !== true : metadata.tools !== 'Read, Grep, Glob' || metadata.permissionMode !== 'default')) throw new Error('Reviewer tool restrictions differ from the installed contract.');
   return { path, name: metadata.name, model: settings.model, effort: settings.effort ?? 'inherit', speed: settings.fast === undefined ? 'inherit' : settings.fast ? 'fast' : 'default', reviewer: adapter.reviewer };
 }

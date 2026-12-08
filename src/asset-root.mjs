@@ -35,7 +35,7 @@ export function resolveAssetsHome({ home, platform = 'codex', assetsHome, userHo
     return assetRoot({ assetsHome: saved.assetsHome });
   }
   const known = new Set();
-  const installations = [['.codex', 'codex'], ['.claude', 'claude-code'], ['.codebuddy', 'workbuddy'], ['.cursor', 'cursor']]
+  const installations = [['.codex', 'codex'], ['.claude', 'claude-code'], ['.codebuddy', 'workbuddy'], ['.cursor', 'cursor'], ['.gemini/config', 'antigravity'], ['.gemini', 'gemini-cli']]
     .map(([directory, id]) => [join(userHome, directory), id]);
   if (env.CODEX_HOME) {
     if (!isAbsolute(env.CODEX_HOME)) throw new Error('CODEX_HOME must be absolute for shared asset discovery.');

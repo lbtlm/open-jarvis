@@ -1,3 +1,5 @@
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 name = "jarvis_simple"
 description = "日常执行入口：承接明确契约的常规实现和一般可复现故障，不限于简单任务。"
 developer_instructions = """

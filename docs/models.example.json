@@ -1,31 +1,31 @@
 {
   "controller": {
-    "model": "gpt-6-astra",
+    "model": "gpt-6.2-astra",
     "effort": "high",
     "fast": false
   },
   "luna": {
-    "model": "gpt-6-luna",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "fast": false
+  },
+  "simple": {
+    "model": "gpt-6.2-sol",
     "effort": "medium",
     "fast": false
   },
   "terra": {
-    "model": "gpt-6.1-sol",
-    "effort": "medium",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
     "fast": false
   },
   "sol": {
-    "model": "gpt-6.1-sol",
+    "model": "gpt-6.2-astra",
     "effort": "high",
     "fast": false
   },
   "reviewer": {
-    "model": "gpt-6.1-sol",
-    "effort": "high",
-    "fast": false
-  },
-  "simple": {
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "effort": "high",
     "fast": false
   }

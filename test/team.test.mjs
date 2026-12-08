@@ -40,9 +40,23 @@ test('seed previews and creates only missing employee templates', t => {
   writeFileSync(existing, 'User approved Quinn card');
   const preview = seedEmployees({ home });
   assert.equal(preview.status, 'preview');
-  assert.ok(preview.candidates.some(path => path.endsWith('atlas-backend.md')));
+  assert.ok(preview.candidates.some(path => path.endsWith('office-assistant.md')));
   assert.equal(preview.candidates.some(path => path.endsWith('quinn-qa.md')), false);
   const seeded = seedEmployees({ home, apply: true });
+  role(home, 'simple');
+  for (const [id, label] of [
+    ['office-assistant', '办公助理'], ['writing-assistant', '写作助理'],
+    ['sales-assistant', '销售助理'], ['general-assistant', '通用助理'],
+  ]) {
+    const [match] = listEmployees({ home, query: id });
+    assert.equal(match.name, label);
+    assert.equal(match.profession, label);
+    assert.deepEqual(match.skills, []);
+    const plan = planTask({ home, employee: id, difficulty: 'standard' });
+    assert.equal(plan.employee.name, label);
+    assert.equal(plan.employee.profession, label);
+    assert.equal(plan.dispatched, false);
+  }
   assert.equal(seeded.status, 'initialized');
   assert.ok(seeded.created.length > 0);
   assert.equal(readFileSync(existing, 'utf8'), 'User approved Quinn card');
@@ -94,15 +108,15 @@ test('balanced routing separates daily execution, investigation and critical wor
   const paths = ['config.toml', ...['luna', 'simple', 'terra', 'sol', 'reviewer'].map(key => `agents/jarvis_${key}.toml`)];
   const before = paths.map(path => readFileSync(join(home, path)));
   const cases = [
-    ['micro', 'normal', 'jarvis_luna', 'gpt-6-luna', 'medium'],
-    ['light', 'normal', 'jarvis_luna', 'gpt-6-luna', 'medium'],
-    ['simple', 'normal', 'jarvis_simple', 'gpt-6.1-terra', 'high'],
-    ['standard', 'normal', 'jarvis_simple', 'gpt-6.1-terra', 'high'],
-    ['investigation', 'normal', 'jarvis_terra', 'gpt-6.1-sol', 'medium'],
-    ['complex', 'normal', 'jarvis_sol', 'gpt-6.1-sol', 'high'],
-    ['micro', 'critical', 'jarvis_sol', 'gpt-6.1-sol', 'high'],
-    ['standard', 'critical', 'jarvis_sol', 'gpt-6.1-sol', 'high'],
-    ['investigation', 'critical', 'jarvis_sol', 'gpt-6.1-sol', 'high'],
+    ['micro', 'normal', 'jarvis_luna', 'gpt-6.2-sol', 'low'],
+    ['light', 'normal', 'jarvis_luna', 'gpt-6.2-sol', 'low'],
+    ['simple', 'normal', 'jarvis_simple', 'gpt-6.2-sol', 'medium'],
+    ['standard', 'normal', 'jarvis_simple', 'gpt-6.2-sol', 'medium'],
+    ['investigation', 'normal', 'jarvis_terra', 'gpt-6.2-sol', 'high'],
+    ['complex', 'normal', 'jarvis_sol', 'gpt-6.2-astra', 'high'],
+    ['micro', 'critical', 'jarvis_sol', 'gpt-6.2-astra', 'high'],
+    ['standard', 'critical', 'jarvis_sol', 'gpt-6.2-astra', 'high'],
+    ['investigation', 'critical', 'jarvis_sol', 'gpt-6.2-astra', 'high'],
   ];
   for (const [difficulty, risk, expectedRole, model, effort] of cases) {
     const plan = planTask({ home, project, employee: 'atlas-backend', difficulty, risk });
@@ -113,8 +127,8 @@ test('balanced routing separates daily execution, investigation and critical wor
   }
   const xhigh = planTask({ home, project, employee: 'atlas-backend', difficulty: 'standard', effort: 'xhigh' });
   assert.deepEqual(xhigh.requested, { ...xhigh.installed, effort: 'xhigh' });
-  assert.equal(xhigh.installed.model, 'gpt-6.1-terra');
-  assert.equal(xhigh.installed.effort, 'high');
+  assert.equal(xhigh.installed.model, 'gpt-6.2-sol');
+  assert.equal(xhigh.installed.effort, 'medium');
   assert.equal(xhigh.compatibilityBindingRequired, true);
   assert.match(xhigh.bindingRequirement, /explicit binding/);
   const explicit = planTask({ home, project, employee: 'atlas-backend', difficulty: 'micro', risk: 'critical', effort: 'medium' });

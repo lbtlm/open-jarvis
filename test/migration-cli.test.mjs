@@ -24,14 +24,14 @@ test('CLI migration preserves saved preferences before activation and reports co
   assert.deepEqual(JSON.parse(readFileSync(join(target,'jarvis/models.json'),'utf8')),model);
   assert.equal(ok(run(target,'import','--from',bundle,'--yes')).writtenCount,0);
   ok(run(target,'install','--models',join(target,'jarvis/models.json'),'--yes'));
-  const plan = ok(run(target,'plan','--employee','atlas-backend','--difficulty','investigation'));
+  const plan = ok(run(target,'plan','--employee','office-assistant','--difficulty','investigation'));
   assert.deepEqual(plan.requested,{model:'gpt-6-sol',effort:'low',speed:'fast'});
   assert.equal(plan.dispatched,false);
-  const blocked = run(target,'plan','--employee','iris-frontend','--difficulty','light','--skill','interface-design');
+  const blocked = run(target,'plan','--employee','writing-assistant','--difficulty','light','--skill','interface-design');
   assert.equal(blocked.status,1); assert.equal(JSON.parse(blocked.stdout).status,'blocked');
-  writeFileSync(join(target,'jarvis/employees/atlas-backend.md'),'existing user card');
+  writeFileSync(join(target,'jarvis/employees/office-assistant.md'),'existing user card');
   const conflict = run(target,'import','--from',bundle,'--yes');
   assert.equal(conflict.status,1); assert.equal(JSON.parse(conflict.stdout).writtenCount,0);
-  assert.equal(readFileSync(join(target,'jarvis/employees/atlas-backend.md'),'utf8'),'existing user card');
+  assert.equal(readFileSync(join(target,'jarvis/employees/office-assistant.md'),'utf8'),'existing user card');
   assert.equal(run(source,'export','--out',bundle).status,1);
 });
