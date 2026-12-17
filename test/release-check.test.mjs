@@ -13,6 +13,12 @@ const fixture = () => ({ pkg: { name: 'open-jarvis', version: '0.1.0' },
 test('first release accepts the current version without an existing stable tag', () => {
   assert.equal(validateRelease(fixture()), '- Initial release.');
 });
+
+test('a dated changelog heading selects the exact version and is checked for duplicates', () => {
+  const dated = '## [0.3.1] - 2026-12-18\n\n- Lifecycle cleanup.\n';
+  assert.equal(releaseNotes(dated + '\n## 0.3.0\n- Previous release.\n', '0.3.1'), '- Lifecycle cleanup.');
+  assert.throws(() => releaseNotes(dated + '\n## 0.3.1\n- Duplicate.\n', '0.3.1'), /exactly one heading/);
+});
 test('main PR requires same-repository dev', () => {
   for (const change of [f => { f.event.pull_request.head.ref = 'fix/hotfix'; },
     f => { f.event.pull_request.head.repo.full_name = 'fork/open-jarvis'; }]) {

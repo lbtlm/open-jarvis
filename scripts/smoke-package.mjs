@@ -107,7 +107,7 @@ try {
   assert.equal(invoke('employees', '--init', '--yes').created.length, 0);
   const simplePlan = invoke('plan', '--employee', 'office-assistant', '--difficulty', 'simple');
   assert.equal(simplePlan.requested.model, 'gpt-6.2-sol');
-  assert.equal(simplePlan.requested.effort, 'medium');
+  assert.equal(simplePlan.requested.effort, 'high');
   assert.equal(invoke('plan', '--employee', 'office-assistant', '--difficulty', 'standard').role, 'jarvis_simple');
   assert.equal(invoke('plan', '--employee', 'office-assistant', '--difficulty', 'investigation').requested.model, 'gpt-6.2-sol');
   assert.equal(invoke('plan', '--employee', 'office-assistant', '--difficulty', 'light', '--risk', 'critical').role, 'jarvis_sol');
@@ -141,7 +141,7 @@ try {
   assert.deepEqual(readFileSync(join(secondHome, 'jarvis/resources/template.bin')), Buffer.from([0, 255, 23]));
   assert.equal(second('install', '--models', join(secondHome, 'jarvis/models.json'), '--yes').status, 'installed');
   assert.equal(second('employees', '--query', 'office').employees.length, 1);
-  assert.equal(second('plan', '--employee', 'office-assistant', '--difficulty', 'complex').requested.model, 'gpt-6.2-astra');
+  assert.equal(second('plan', '--employee', 'office-assistant', '--difficulty', 'complex').requested.model, 'gpt-6.3-astra');
   assert.equal(second('experience', 'show', '--ref', ref).sha256, experience.sha256);
   assert.equal(second('plan', '--employee', 'office-assistant', '--difficulty', 'complex', '--experience', ref).selectedExperience[0].ref, ref);
   for (const platform of ['antigravity', 'gemini-cli']) {

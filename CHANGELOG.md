@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.1] - 2026-12-18
+
+- Close accepted subagents as soon as no follow-up is needed. Verify native release before marking work done, and verify that related subprocesses have stopped before cancellation or writer replacement. This prevents idle agents from retaining process and MCP memory.
+- Match testing to the change and its risk. Check the main path and real boundaries for core changes and fixes, run full regressions for shared foundations or high-risk changes, and reuse passing evidence for unchanged inputs.
+- Refresh the Codex wizard and new-install recommendations for GPT-6 Luna, GPT-6.2 Sol and GPT-6.3 Astra. Keep existing selections and leave Ultra off by default. Update native model references for Antigravity, Gemini CLI, Claude Code, Cursor and WorkBuddy.
+
 ## 0.3.0
 
 - Add Antigravity and Gemini CLI adapters alongside Codex, WorkBuddy, Claude Code and Cursor, with shared assets and platform-specific dispatch proposals. Automated isolated configuration checks do not establish live dispatch, effective model settings or Reviewer permissions.

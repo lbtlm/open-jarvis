@@ -27,6 +27,23 @@ function snapshot(root) {
   return result;
 }
 
+test('installed controller and worker templates carry the native subagent release rules', t => {
+  const root = fixture(t), assetsHome = join(root, 'shared');
+  for (const platform of ['codex', 'antigravity', 'gemini-cli']) {
+    const home = join(root, platform), adapter = platformAdapter(platform);
+    install({ home, platform, assetsHome, starter: 'none' });
+    const skill = path => readFileSync(join(home, 'skills', adapter.skillName, path), 'utf8');
+    const entry = readFileSync(join(home, adapter.instructions), 'utf8');
+    assert.match(entry, /Codex 调用 `close_agent`，其他平台调用已提供的原生关闭或释放动作/);
+    assert.match(entry, /取消或换写者时，先确认旧实例和相关子进程均已停止并释放/);
+    assert.match(skill('SKILL.md'), /call `close_agent` in Codex.*Verify release before marking DONE/);
+    assert.match(skill('references/lifecycle.md'), /subagent instances no longer needed \/ release confirmed/);
+    assert.match(skill('references/platform.md'), /invoke `close_agent`.*On other clients, use the native close, terminate or release action/);
+    const role = platform === 'codex' ? 'jarvis_simple.toml' : 'jarvis-simple.md';
+    assert.match(readFileSync(join(home, 'agents', role), 'utf8'), /交付前释放本次启动且无需保留的子进程/);
+  }
+});
+
 test('all four platforms share protected install, static doctor, idempotence and rollback without touching shared assets', t => {
   const root = fixture(t), assetsHome = join(root, 'shared');
   seedEmployees({ assetsHome, starter: 'basic', apply: true });
