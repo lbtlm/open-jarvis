@@ -106,10 +106,10 @@ The following are **Codex recommendations**. WorkBuddy, Claude Code and Cursor p
 | Execution profile | Recommended model / effort | Suitable work |
 | --- | --- | --- |
 | `controller` | GPT-6.2 Astra / High | Coordination, supervision and final acceptance |
-| `luna` | GPT-6.2 Sol / Low | Clear, small tasks with low risk |
-| `simple` | GPT-6.2 Sol / Medium | Daily implementation and reproducible bugs with clear contracts |
-| `terra` | GPT-6.2 Sol / High | Investigation, requirement clarification and cross-module design |
-| `sol` | GPT-6.2 Astra / High | Contract changes, complex semantics or critical behavior |
+| `luna` | GPT-6 Luna / Medium | Clear, small tasks with low risk |
+| `simple` | GPT-6.2 Sol / High | Daily implementation and reproducible bugs with clear contracts |
+| `terra` | GPT-6.2 Sol / Medium | Investigation, requirement clarification and cross-module design |
+| `sol` | GPT-6.3 Astra / High | Contract changes, complex semantics or critical behavior |
 | `reviewer` | GPT-6.2 Sol / High | Independent review triggered by risk or evidence |
 
 These are recommendations; existing user choices take priority. `simple` and `terra` remain compatibility role keys; their names do not determine the actual model. Use the table above or the installed configuration.

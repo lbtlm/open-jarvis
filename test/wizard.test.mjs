@@ -42,7 +42,7 @@ test('recommendations are editable, existing preferences persist, and invalid an
   assert.deepEqual(result.models.controller, { model: 'existing-controller', effort: 'max', fast: true });
   assert.deepEqual(result.models.luna, { model: 'custom-small', effort: 'low', fast: false });
   assert.equal(result.models.terra.fast, false);
-  assert.match(output, /Choose 1–6/);
+  assert.match(output, /Choose 1–7/);
   assert.equal(answers.length, 0);
 });
 
@@ -71,8 +71,10 @@ test('empty final confirmation declines installation', async () => {
   const result = await collectChoices({ initial: {}, ask: async () => answers.shift(), write: () => {} });
   assert.equal(result.confirmed, false);
   assert.equal(result.starter, 'basic');
-  assert.deepEqual(result.models.simple, { model: 'gpt-6.2-sol', effort: 'medium', fast: false });
-  assert.deepEqual(result.models.terra, { model: 'gpt-6.2-sol', effort: 'high', fast: false });
+  assert.deepEqual(result.models.luna, { model: 'gpt-6-luna', effort: 'medium', fast: false });
+  assert.deepEqual(result.models.sol, { model: 'gpt-6.3-astra', effort: 'high', fast: false });
+  assert.deepEqual(result.models.simple, { model: 'gpt-6.2-sol', effort: 'high', fast: false });
+  assert.deepEqual(result.models.terra, { model: 'gpt-6.2-sol', effort: 'medium', fast: false });
 });
 
 test('starter prefill can be changed and invalid answers are retried before confirmation', async () => {

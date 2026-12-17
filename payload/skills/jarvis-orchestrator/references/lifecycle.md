@@ -22,9 +22,9 @@ Start attempt/revision at 1 when versioned tracking is needed. Increase revision
 
 `READY -> RUNNING -> SUBMITTED -> REVIEW -> DONE`
 
-REVIEW means controller acceptance, not mandatory independent Reviewer work. Use the precise triggers in [SKILL.md](../SKILL.md#verify-and-converge). Missing requirements, unavailable environment, or unconfirmed old-writer shutdown can produce BLOCKED; elapsed time alone cannot. A cancelled task uses CANCELLED, not DONE.
+REVIEW means controller acceptance, not mandatory independent Reviewer work. Use the precise triggers in [SKILL.md](../SKILL.md#verify-and-converge). Once a subagent's delivery is accepted and no same-session follow-up is needed, the controller must immediately close it with Codex `close_agent` or the current platform's native release action and verify release before DONE. A completed `jarvis_*` instance must not remain idle. Missing requirements, unavailable environment, or unconfirmed shutdown can produce BLOCKED; elapsed time alone cannot. Before marking CANCELLED, close the cancelled instances and verify release of their related subprocesses.
 
-`RUNNING -> HANDOFF_PENDING -> READY` requires verified shutdown of the former writer and related tools before ownership changes. Preserve and inspect partial work; hand over the objective, completed work, key evidence locations, remaining work and necessary constraints briefly, without copying the full chat or adding a mandatory handoff form. The new executor reads its own required source sections. On resume, verify state before continuing. Do not replay external actions of unknown outcome.
+`RUNNING -> HANDOFF_PENDING -> READY` requires explicit native closure of the former writer and verified release of its related tools and subprocesses before ownership changes. Preserve and inspect partial work; hand over the objective, completed work, key evidence locations, remaining work and necessary constraints briefly, without copying the full chat or adding a mandatory handoff form. The new executor reads its own required source sections. On resume, verify state before continuing. Do not replay external actions of unknown outcome.
 
 ## Checkpoints and repair
 
@@ -39,6 +39,7 @@ employee name / task label / runtime ID / assignment (task_id / attempt / revisi
 changes and key paths/symbols:
 applicable code decisions: reuse / necessary additions and reasons / replaced-path cleanup:
 checks actually run / exit codes / relevant result:
+subagent instances no longer needed / release confirmed:
 snapshot and evidence paths / reuse applicability:
 blockers / required controller decisions / optional findings:
 ```

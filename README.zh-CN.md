@@ -106,10 +106,10 @@ flowchart TD
 | 执行档位 | 推荐模型 / 思考强度 | 适用任务 |
 | --- | --- | --- |
 | `controller`（主控） | GPT-6.2 Astra / High | 调度、监督与最终验收 |
-| `luna` | GPT-6.2 Sol / Low | 明确且低风险的小任务 |
-| `simple` | GPT-6.2 Sol / Medium | 明确契约的日常实现与一般可复现故障 |
-| `terra` | GPT-6.2 Sol / High | 未知机制调查、需求澄清与跨模块设计 |
-| `sol` | GPT-6.2 Astra / High | 契约变化、复杂语义或关键行为 |
+| `luna` | GPT-6 Luna / Medium | 明确且低风险的小任务 |
+| `simple` | GPT-6.2 Sol / High | 明确契约的日常实现与一般可复现故障 |
+| `terra` | GPT-6.2 Sol / Medium | 未知机制调查、需求澄清与跨模块设计 |
+| `sol` | GPT-6.3 Astra / High | 契约变化、复杂语义或关键行为 |
 | `reviewer` | GPT-6.2 Sol / High | 风险或证据触发的独立复核 |
 
 这些是推荐设置，已有用户选择优先。`simple` 与 `terra` 保留为兼容角色键；键名不决定实际模型，以上表或安装配置为准。

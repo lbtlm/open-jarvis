@@ -55,19 +55,19 @@ test('plan-only effort overrides distinguish installed settings and leave config
   const before = paths.map(path => readFileSync(path));
   const args = ['plan', '--employee', 'office-assistant', '--difficulty', 'micro'];
   const inherited = json(run(home, ...args, '--json'));
-  assert.equal(inherited.requested.effort, 'low');
+  assert.equal(inherited.requested.effort, 'medium');
   assert.deepEqual(inherited.requested, inherited.installed);
-  const plan = json(run(home, ...args, '--effort', 'medium', '--json'));
+  const plan = json(run(home, ...args, '--effort', 'high', '--json'));
   assert.equal(plan.employee.id, inherited.employee.id);
-  assert.equal(plan.installed.effort, 'low');
-  assert.equal(plan.requested.effort, 'medium');
+  assert.equal(plan.installed.effort, 'medium');
+  assert.equal(plan.requested.effort, 'high');
   assert.equal(plan.compatibilityBindingRequired, true);
   assert.equal(plan.runtimeVerified, false);
   assert.equal(plan.dispatched, false);
-  const markdown = run(home, ...args, '--effort', 'medium', '--format', 'markdown');
+  const markdown = run(home, ...args, '--effort', 'high', '--format', 'markdown');
   assert.equal(markdown.status, 0, markdown.stderr);
-  assert.match(markdown.stdout, /Installed effort: low/);
-  assert.match(markdown.stdout, /Requested effort: medium/);
+  assert.match(markdown.stdout, /Installed effort: medium/);
+  assert.match(markdown.stdout, /Requested effort: high/);
   assert.match(markdown.stdout, /compatible explicit binding/);
   for (const effort of ['', 'invalid', 'none', 'minimal']) {
     const rejected = run(home, ...args, `--effort=${effort}`, '--json');
@@ -194,7 +194,7 @@ test('CODEX_HOME install, idempotence and rollback preserve original user settin
   assert.equal(config.model_reasoning_effort, 'ultra');
   assert.equal(config.approval_policy, 'on-request');
   assert.equal(config.agents.default_subagent_model, 'gpt-6.2-sol');
-  assert.equal(config.agents.default_subagent_reasoning_effort, 'high');
+  assert.equal(config.agents.default_subagent_reasoning_effort, 'medium');
   assert.equal(json(run(home, 'install', '--yes', '--json')).status, 'already-installed');
   assert.equal(json(run(home, 'doctor', '--json')).ok, true);
   json(run(home, 'rollback', '--manifest', result.manifest, '--json'));
