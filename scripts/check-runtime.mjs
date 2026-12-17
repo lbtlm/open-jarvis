@@ -66,7 +66,7 @@ try {
   assert.equal(config.model_reasoning_effort, 'high');
   assert.equal(config.agents.enabled, true);
   assert.equal(config.agents.default_subagent_model, 'gpt-6.2-sol');
-  assert.equal(config.agents.default_subagent_reasoning_effort, 'high');
+  assert.equal(config.agents.default_subagent_reasoning_effort, 'medium');
   assert.equal(config.agents.max_concurrent_threads_per_session, 3);
   if (values.fast) assert.equal(config.service_tier, values.fast === 'on' ? 'fast' : 'default');
   console.log(JSON.stringify({ status: 'PASS', version, model: config.model,

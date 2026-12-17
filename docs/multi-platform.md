@@ -1,6 +1,6 @@
 # Multi-platform installation
 
-Open Jarvis **0.3.0** provides native configuration adapters for **Codex, WorkBuddy, Claude Code, Cursor, Antigravity and Gemini CLI**, with shared employee and experience assets on one machine. Configuration adaptation and shared-library behavior have automated coverage. Client loading and actual model execution have separate validation limits below.
+Open Jarvis **0.3.1** provides native configuration adapters for **Codex, WorkBuddy, Claude Code, Cursor, Antigravity and Gemini CLI**, with shared employee and experience assets on one machine. Configuration adaptation and shared-library behavior have automated coverage. Client loading and actual model execution have separate validation limits below.
 
 ## Shared workflow, independent clients
 
@@ -24,26 +24,26 @@ An explicitly selected nonstandard Codex home retains its legacy `<home>/jarvis`
 
 Select the same root for each client to share personal assets. Installing another client does not require moving the old Codex library. Project assets remain explicitly scoped with `--project PATH`; they do not become global through this shared personal root.
 
-## Install 0.3.0
+## Install 0.3.1
 
-After the 0.3.0 Release is public, use this package runner:
+After the 0.3.1 Release is public, use this package runner:
 
 ```sh
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis --help
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis --help
 ```
 
-The examples below use the 0.3.0 release package. A reviewed source checkout can instead use `npm ci --ignore-scripts` and replace the package runner prefix with `node bin/open-jarvis.mjs`.
+The examples below use the 0.3.1 release package. A reviewed source checkout can instead use `npm ci --ignore-scripts` and replace the package runner prefix with `node bin/open-jarvis.mjs`.
 
 Use `--platform codex`, `--platform workbuddy`, `--platform claude-code`, `--platform cursor`, `--platform antigravity` or `--platform gemini-cli`. Omitting the option retains the Codex default. `--home PATH` selects that platform's native configuration root; it does not select the shared employee library. Codex still honors `CODEX_HOME`. For a disposable rehearsal, provide both an isolated `--home` and an isolated `--assets-home` explicitly.
 
 The following example selects Claude Code and reuses an existing Codex library in place. Replace `/absolute/path/to/.codex/jarvis` with your intended absolute asset root, or use an absolute path to the recommended new `~/.jarvis` library. Review the audit before running install:
 
 ```sh
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis audit --platform claude-code --assets-home /absolute/path/to/.codex/jarvis
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis install --platform claude-code --assets-home /absolute/path/to/.codex/jarvis --starter none --yes
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis doctor --platform claude-code
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis employees --platform claude-code
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis plan --platform claude-code --employee EMPLOYEE_ID --difficulty standard
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis audit --platform claude-code --assets-home /absolute/path/to/.codex/jarvis
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis install --platform claude-code --assets-home /absolute/path/to/.codex/jarvis --starter none --yes
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis doctor --platform claude-code
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis employees --platform claude-code
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis plan --platform claude-code --employee EMPLOYEE_ID --difficulty standard
 ```
 
 Replace `EMPLOYEE_ID` with a matching, approved card from the selected library. The `none` starter adds no cards; if the library is empty, approve and save a suitable employee before planning. `plan` optionally previews the selected employee, installed execution profile and settings; it is not required for each dispatch and does not dispatch an agent. The installation records its asset root in `<platform-home>/jarvis-platform.json`, together with the platform, instruction entrypoint and static capabilities, so later commands can omit `--assets-home`. An explicit root or `JARVIS_HOME` still overrides that binding.
@@ -53,16 +53,16 @@ For other clients, replace `claude-code` with `codex`, `workbuddy`, `cursor`, `a
 Save the exact manifest path returned by each installation. To restore that installation, use its platform and manifest:
 
 ```sh
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis rollback --platform claude-code --manifest /absolute/path/to/installation-manifest.json
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis rollback --platform claude-code --manifest /absolute/path/to/installation-manifest.json
 ```
 
 The same command supports the other five platform names. Use the matching `--home` for a custom installation. The manifest is tied to its original platform and home; selecting another client is not a migration operation. Later edits can cause rollback to refuse restoration. Employee and experience assets are user-owned and are not removed by installer rollback.
 
-For a reviewed local tarball, replace the release URL with the local package path, for example `npx --package ./open-jarvis-0.3.0.tgz open-jarvis`, keeping the suffix and options. Use the tarball from the intended Release and verify its checksum.
+For a reviewed local tarball, replace the release URL with the local package path, for example `npx --package ./open-jarvis-0.3.1.tgz open-jarvis`, keeping the suffix and options. Use the tarball from the intended Release and verify its checksum.
 
 ## Native adapters and official references
 
-The following are configuration contracts, not claims of successful client execution. Official pages were consulted on 2026-10-27; client versions, account access and team policy can differ.
+These are native configuration contracts. Model references were checked on 2026-12-18. Verify availability and effective settings in the running client and account.
 
 | Platform | Native home default | Native configuration contract | Official references |
 | --- | --- | --- | --- |
@@ -79,14 +79,24 @@ Cursor documents automatic project loading for `.cursor/rules/*.mdc` and project
 
 Jarvis does not translate every platform's model catalog or promise a model is available. Non-Codex profiles default to `inherit`; the controller's active model stays under client control. Explicit model preferences must use identifiers and settings accepted by that platform. For WorkBuddy, Claude Code and Cursor, Jarvis accepts only `inherit` for the controller; select its active model in the client. Their `--fast` and `--controller-effort` options cannot set a controller preference and are rejected. Use `audit` or `install` with `--models /absolute/path/to/platform-models.json` for supported subagent mappings such as `sol` or `reviewer`. Cursor subagent effort/Fast settings belong in that mapping with an explicit model; WorkBuddy and Claude Code Fast mappings are unsupported. No Codex model mapping is automatically applied to another platform. Account or team policy may select a different effective model, including a Cursor fallback. Record the requested and effective values separately.
 
+For WorkBuddy, select an account-available model in the client. Confirm any explicit subagent model against the installed build's agent editor or native schema. [WorkBuddy model configuration](https://wb.tencentbuddy.com/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model).
+
+For Claude Code, agent definitions accept `inherit`, supported aliases such as `sonnet` and `opus`, or an available full model ID. The Agent tool's per-call model alias can take precedence. [Claude Code subagent model selection](https://code.claude.com/docs/en/sub-agents#choose-a-subagent-model).
+
+For Cursor, use `inherit` or an available model ID for custom subagents. Reasoning and speed options depend on that model and build, and built-in subagents have their own settings. [Cursor subagent configuration](https://cursor.com/docs/subagents).
+
 ## Antigravity and Gemini CLI adapters
 
-Version 0.3.0 supports `--platform antigravity` and `--platform gemini-cli` (`gemini` is an alias). The historical 0.2.0 client-validation table below remains unchanged. The source checkout commands below can also use the 0.3.0 release package runner shown above.
+Use `--platform antigravity` or `--platform gemini-cli` (`gemini` is an alias). The source checkout commands below can also use the 0.3.1 release package runner shown above.
 
 | Client | Native home | Instructions | Skill name | Model contract |
 | --- | --- | --- | --- | --- |
 | Antigravity App / CLI | `~/.gemini/config` | `AGENTS.md` | `jarvis-orchestrator-antigravity` | Static profiles: `inherit`, `flash`, `pro`; dynamic request: `inherit`, `flash_lite`, `flash`, `pro` |
 | Gemini CLI | `~/.gemini` | `GEMINI.md` | `jarvis-orchestrator-gemini` | Native model ID or `inherit` |
+
+Antigravity offers Gemini 4 Carbon for deeper reasoning, Neon for a balance of reasoning and speed, and Hydrogen for fast execution. Select an available session model in the client. `inherit` requests the current model. `flash` and `pro` request native tiers, whose effective model is selected by the client. Jarvis has no fixed Carbon, Neon or Hydrogen mapping for those tiers. [Antigravity model selector](https://antigravity.google/docs/models/), [custom subagents](https://antigravity.google/docs/subagents/).
+
+Gemini CLI uses its own `/model` picker for the session. For an explicit child model, set a supported native ID in the agent definition through `--models`. The session picker and `--model` flag do not override a child definition with its own ID. Confirm access in Gemini CLI before using a model name seen in another Google product. [Gemini CLI model selection](https://geminicli.com/docs/cli/model/), [Gemini CLI subagents](https://geminicli.com/docs/core/subagents/).
 
 Both install `agents/jarvis-*.md`. They share the existing employee/experience library through `--assets-home`, while keeping separate receipts and bindings. Neither writes account settings, authentication, MCP configuration, hooks, or the existing `sam-dev-kit` plugin. The common skill is generated from one payload source, with a distinct discoverable name per client. This avoids collisions with each other and with old `jarvis-orchestrator` plugin copies. Both clients can discover files belonging to the other client, so each instruction block explicitly applies only to its own client. Activate its matching skill and binding; reconcile legacy Jarvis plugin rules separately before live acceptance. Plugin rules can accumulate. [Antigravity discovery](https://antigravity.google/docs/customization-discovery/), [Gemini skill discovery](https://geminicli.com/docs/cli/using-agent-skills/).
 

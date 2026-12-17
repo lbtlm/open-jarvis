@@ -5,22 +5,22 @@
     "fast": false
   },
   "luna": {
-    "model": "gpt-6.2-sol",
-    "effort": "low",
+    "model": "gpt-6-luna",
+    "effort": "medium",
     "fast": false
   },
   "simple": {
     "model": "gpt-6.2-sol",
-    "effort": "medium",
+    "effort": "high",
     "fast": false
   },
   "terra": {
     "model": "gpt-6.2-sol",
-    "effort": "high",
+    "effort": "medium",
     "fast": false
   },
   "sol": {
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "effort": "high",
     "fast": false
   },

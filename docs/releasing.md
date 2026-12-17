@@ -11,13 +11,13 @@ Development happens on `dev`. Create feature/fix branches from `dev`, merge revi
 
 ## Version preparation
 
-On `dev`, update `package.json`, the top-level and root-package versions in `package-lock.json`, and a single matching `## x.y.z` section in `CHANGELOG.md` with meaningful bullet entries. Only stable versions are supported. With no stable `vX.Y.Z` tag, the initial release may retain the current version (initially 0.1.0). Later versions must exceed the main base version and every existing stable version tag. Version checks run for release PRs and again on the final main SHA. Feature/fix PRs targeting `dev` do not require a version increase. No `next` or prerelease channel is implemented.
+On `dev`, update `package.json`, the top-level and root-package versions in `package-lock.json`, and a single matching section in `CHANGELOG.md` with meaningful bullet entries. Use `## [x.y.z] - YYYY-MM-DD` or the existing `## x.y.z` heading format. Only stable versions are supported. With no stable `vX.Y.Z` tag, the initial release may retain the current version (initially 0.1.0). Later versions must exceed the main base version and every existing stable version tag. Version checks run for release PRs and again on the final main SHA. Feature/fix PRs targeting `dev` do not require a version increase. No `next` or prerelease channel is implemented.
 
 ## What the two workflows do
 
 `ci.yml` handles dev pushes, PRs and reusable CI. It checks out the immutable event SHA, checks source/version when relevant, installs locked dependencies, and runs syntax/unit checks. A Node 24 job using npm 11.5.2 packs once with lifecycle scripts disabled. It records the actual tarball file list, package version, source SHA and SHA256 in `release-manifest.json`, `SHA256SUMS` and release notes. Linux, Windows and macOS on Node 22/24 consume that same artifact, verify its checksum, and run npm and pnpm 10.18.1 package smoke checks. `CI Gate` succeeds only when preparation and every platform check succeed. Local runs do not establish those six CI platform results.
 
-`release.yml` runs only on main pushes and calls the same CI for that final SHA. The privileged job downloads that run's tested artifact; it does not install dependencies or repack it. It creates `vX.Y.Z` at the exact SHA, creates a draft Release, uploads and downloads the tarball, checksum and manifest to verify their bytes, then makes the stable Release public. Notes contain this concrete version's install command:
+`release.yml` runs only on main pushes and calls the same CI for that final SHA. The privileged job downloads that run's tested artifact; it does not install dependencies or repack it. It creates the annotated `vX.Y.Z` tag at the exact SHA if no tag exists, creates a draft Release, uploads and downloads the tarball, checksum and manifest to verify their bytes, then makes the stable Release public. Notes contain this concrete version's install command:
 
 ```sh
 npx --yes --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.1.5/open-jarvis-0.1.5.tgz open-jarvis install

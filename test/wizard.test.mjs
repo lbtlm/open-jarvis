@@ -2,23 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { collectChoices } from '../src/wizard.mjs';
 
-test('GPT-6 choices separate model and effort, reject Luna Ultra, and retain legacy options', async () => {
+test('GPT-6 choices separate model and effort, reject Luna Ultra, and allow explicit model IDs', async () => {
   const answers = [
     '1', 'medium', '',
     '3', 'ultra', 'medium', '',
-    '4', 'low', '',
-    '4', 'medium', '',
-    '2', 'high', '',
-    'gpt-5.6-sol', 'high', '',
+    '1', 'low', '',
+    '1', 'medium', '',
+    '4', 'high', '',
+    'private/reviewer', 'high', '',
     '', '', 'yes',
   ];
   const result = await collectChoices({ initial: {},
     ask: async () => { assert.ok(answers.length); return answers.shift(); }, write: () => {} });
   assert.equal(result.confirmed, true);
   assert.deepEqual(result.models.luna, {model:'gpt-6-luna', effort:'medium', fast:false});
-  assert.deepEqual(result.models.terra, {model:'gpt-6.1-sol', effort:'medium', fast:false});
-  assert.deepEqual(result.models.sol, {model:'gpt-6.2-astra', effort:'high', fast:false});
-  assert.equal(result.models.reviewer.model, 'gpt-5.6-sol');
+  assert.deepEqual(result.models.terra, {model:'gpt-6.2-sol', effort:'medium', fast:false});
+  assert.deepEqual(result.models.sol, {model:'gpt-6.3-astra', effort:'high', fast:false});
+  assert.equal(result.models.reviewer.model, 'private/reviewer');
   assert.equal(answers.length, 0);
 });
 
@@ -42,15 +42,15 @@ test('recommendations are editable, existing preferences persist, and invalid an
   assert.deepEqual(result.models.controller, { model: 'existing-controller', effort: 'max', fast: true });
   assert.deepEqual(result.models.luna, { model: 'custom-small', effort: 'low', fast: false });
   assert.equal(result.models.terra.fast, false);
-  assert.match(output, /Choose 1–6/);
+  assert.match(output, /Choose 1–4/);
   assert.equal(answers.length, 0);
 });
 
-test('Codex wizard offers GPT-6.1 Terra and validates its effort before accepting it', async () => {
+test('Codex wizard accepts an explicit legacy model without listing it as a recommendation', async () => {
   const answers = [
     '', '', '',
     '', '', '',
-    '6', 'none', 'xhigh', '',
+    'gpt-6.1-terra', 'none', 'xhigh', '',
     '', '', '',
     '', '', '',
     '', '', '',
@@ -61,7 +61,7 @@ test('Codex wizard offers GPT-6.1 Terra and validates its effort before acceptin
     ask: async () => { assert.ok(answers.length); return answers.shift(); },
     write: text => { output += text; } });
   assert.deepEqual(result.models.simple, { model: 'gpt-6.1-terra', effort: 'xhigh', fast: false });
-  assert.match(output, /gpt-6\.1-terra/);
+  assert.doesNotMatch(output, /^\s+\d+\. gpt-6\.1-terra$/m);
   assert.equal(result.confirmed, true);
   assert.equal(answers.length, 0);
 });
@@ -71,8 +71,10 @@ test('empty final confirmation declines installation', async () => {
   const result = await collectChoices({ initial: {}, ask: async () => answers.shift(), write: () => {} });
   assert.equal(result.confirmed, false);
   assert.equal(result.starter, 'basic');
-  assert.deepEqual(result.models.simple, { model: 'gpt-6.2-sol', effort: 'medium', fast: false });
-  assert.deepEqual(result.models.terra, { model: 'gpt-6.2-sol', effort: 'high', fast: false });
+  assert.deepEqual(result.models.luna, { model: 'gpt-6-luna', effort: 'medium', fast: false });
+  assert.deepEqual(result.models.sol, { model: 'gpt-6.3-astra', effort: 'high', fast: false });
+  assert.deepEqual(result.models.simple, { model: 'gpt-6.2-sol', effort: 'high', fast: false });
+  assert.deepEqual(result.models.terra, { model: 'gpt-6.2-sol', effort: 'medium', fast: false });
 });
 
 test('starter prefill can be changed and invalid answers are retried before confirmation', async () => {
