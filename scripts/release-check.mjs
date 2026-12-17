@@ -17,7 +17,9 @@ export function compareVersions(a, b) {
 export function releaseNotes(changelog, version) {
   stableVersion(version);
   const sections = [...changelog.matchAll(/^## (.+)$/gm)];
-  const matches = sections.filter(section => section[1] === version || section[1].startsWith(`${version} (`));
+  const matches = sections.filter(([, heading]) =>
+    heading === version || heading.startsWith(`${version} (`) ||
+    (/^\[.+\] - \d{4}-\d{2}-\d{2}$/.test(heading) && heading.startsWith(`[${version}] - `)));
   assert.equal(matches.length, 1, 'CHANGELOG must contain exactly one heading for the package version.');
   const heading = matches[0];
   const end = sections.find(section => section.index > heading.index)?.index ?? changelog.length;

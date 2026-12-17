@@ -34,7 +34,7 @@ export async function publishRelease({ manifest, assets, notes, api }) {
   const root = '/repos/lbtlm/open-jarvis';
   const tag = `v${manifest.version}`;
   const reference = `${root}/git/ref/tags/${tag}`;
-  let ref = await api('GET', reference);
+  const ref = await api('GET', reference);
   if (ref) {
     let object = ref.object;
     for (let hops = 0; object.type === 'tag' && hops < 5; hops++) {
@@ -88,7 +88,14 @@ export async function publishRelease({ manifest, assets, notes, api }) {
       if (tags.length < 100) break;
     }
   }
-  if (!ref) ref = await api('POST', `${root}/git/refs`, { ref: `refs/tags/${tag}`, sha: manifest.sha });
+  if (!ref) {
+    const annotated = await api('POST', `${root}/git/tags`, {
+      tag, message: `Release ${tag}`, object: manifest.sha, type: 'commit',
+      tagger: { name: 'github-actions[bot]', email: '41898282+github-actions[bot]@users.noreply.github.com' },
+    });
+    assert.match(annotated.sha, /^[a-f0-9]{40}$/, 'A valid annotated tag SHA is required.');
+    await api('POST', `${root}/git/refs`, { ref: `refs/tags/${tag}`, sha: annotated.sha });
+  }
   if (!release) release = await api('POST', `${root}/releases`, {
     tag_name: tag, target_commitish: manifest.sha, name: tag, body: notes, draft: true, prerelease: false,
   });

@@ -28,6 +28,8 @@ REVIEW means controller acceptance, not mandatory independent Reviewer work. Use
 
 ## Checkpoints and repair
 
+Match verification to the change and its risk. Cover the main path and real boundaries for core behavior and bug fixes. Run full regressions for high-risk changes or shared foundations and reuse applicable passing evidence at acceptance, subject to required project gates.
+
 Use the reassessment guidance in [SKILL.md](../SKILL.md#choose-a-proportionate-lane); update existing records when there is new evidence, a blocker or a decision to preserve.
 
 Batch review findings. After one repair batch and targeted recheck, further review requires a stated material blocker, new critical evidence, or changed affected scope. Keep genuine blockers open. A worker's submission or successful command does not mark the parent DONE.

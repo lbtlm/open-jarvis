@@ -22,7 +22,7 @@ test('fresh Codex profiles and packaged templates use the approved GPT-6, GPT-6.
     assert.deepEqual(supportedEfforts(model), ['low', 'medium', 'high', 'xhigh', 'max', 'ultra']);
     for (const effort of ['none', 'minimal']) assert.throws(() => resolveModels({ simple: { model, effort } }), /does not support Codex effort/);
   }
-  for (const model of ['gpt-6-luna', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-6.1-terra', 'gpt-6.3-astra']) assert.ok(recommendedModels.includes(model));
+  assert.deepEqual(recommendedModels, ['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6-luna', 'gpt-6.3-astra']);
   for (const key of Object.keys(fresh).filter(key => key !== 'controller')) {
     const source = readFileSync(new URL(`../payload/agents/jarvis_${key}.toml`, import.meta.url));
     const template = parseToml(source.toString());

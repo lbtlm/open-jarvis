@@ -10,12 +10,12 @@ Choose a published version on [GitHub Releases](https://github.com/lbtlm/open-ja
 
 ## Preview and install
 
-Replace `0.3.0` below with the desired published version in both URL positions. Run the new version's read-only audit first against your existing Codex home:
+Replace `0.3.1` below with the desired published version in both URL positions. Run the new version's read-only audit first against your existing Codex home:
 
 ```sh
-npx --yes --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis audit
-npx --yes --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis install
-npx --yes --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis doctor
+npx --yes --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis audit
+npx --yes --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis install
+npx --yes --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis doctor
 ```
 
 The install command previews/protects managed changes and writes only managed files whose desired content differs from the installed content. It creates an installation manifest with backups when it writes. Save the exact manifest path returned by this upgrade. When no files need changes and the validated ownership receipt is current, install returns `already-installed` without a new manifest. If an existing validated receipt is stale but all current files match the verified package output, install can create a new ownership receipt with `files: []` and zero content changes. It keeps prior receipts unchanged; rolling back this refresh deactivates only the new receipt and restores zero files. Use `--home ABSOLUTE_PATH` consistently when targeting a different home, and first rehearse upgrades in a copied, disposable fixture rather than your active home.
@@ -29,7 +29,7 @@ For a manually downloaded installer, download `SHA256SUMS` and `release-manifest
 Use the manifest produced by the upgrade to restore the pre-upgrade managed files:
 
 ```sh
-npx --yes --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis rollback --manifest ABSOLUTE_UPGRADE_MANIFEST_PATH
+npx --yes --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis rollback --manifest ABSOLUTE_UPGRADE_MANIFEST_PATH
 ```
 
 Use the same target `--home` if one was specified during the upgrade. Rollback checks current file hashes before restoring; files edited after installation cause refusal and require manual preservation/merge. Rollback does not remove user-owned employee cards or resources. If the prior receipt was supplied from outside `jarvis-state`, keep that receipt and pass `--previous-manifest` again for subsequent audit/install commands. `doctor` discovers only receipts under `jarvis-state`, so after this kind of rollback it may report restored custom roles as mismatched; this does not mean the restored files were overwritten. Restart/reopen Codex after installation or rollback and separately verify actual roles/settings at runtime. Installing an older tarball is not a substitute for rollback with the correct manifest.

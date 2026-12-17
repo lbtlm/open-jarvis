@@ -6,15 +6,17 @@ const bytes = Buffer.from('tested tarball');
 const manifest = { repository: 'lbtlm/open-jarvis', name: 'open-jarvis', version: '0.1.0',
   filename: 'open-jarvis-0.1.0.tgz', sha: 'a'.repeat(40), sha256: digest(bytes) };
 const assets = { [manifest.filename]: bytes, SHA256SUMS: Buffer.from('checksums'), 'release-manifest.json': Buffer.from('manifest') };
+const tagSha = 'c'.repeat(40);
 function server({ existing = false, draft = false, wrongTag = false, wrongAsset = false, uploadFails = false, missingAsset = false, annotated = false, tagPages = [[]] } = {}) {
   const calls = [];
-  let ref = existing ? { object: { type: annotated ? 'tag' : 'commit', sha: wrongTag ? 'b'.repeat(40) : manifest.sha } } : null;
+  let ref = existing ? { object: { type: annotated ? 'tag' : 'commit', sha: annotated ? tagSha : wrongTag ? 'b'.repeat(40) : manifest.sha } } : null;
   let release = existing ? { id: 7, tag_name: 'v0.1.0', draft, prerelease: false,
     assets: Object.keys(assets).filter((_, i) => !missingAsset || i > 0).map((name, i) => ({ id: i + 1, name })) } : null;
   const stored = new Map(release?.assets.map(asset => [asset.id, wrongAsset ? Buffer.from('wrong') : assets[asset.name]]) ?? []);
   const api = async (method, path, body, binary) => {
     calls.push({ method, path, body });
-    if (path.includes('/git/tags/')) return { object: { type: 'commit', sha: manifest.sha } };
+    if (method === 'GET' && path.endsWith(`/git/tags/${tagSha}`)) return { object: { type: 'commit', sha: manifest.sha } };
+    if (method === 'POST' && path.endsWith('/git/tags')) return { sha: tagSha };
     if (method === 'GET' && path.includes('/git/ref/')) return ref;
     if (method === 'GET' && path.includes('/releases/tags/')) return release?.draft ? null : release;
     if (method === 'GET' && path.includes('/releases?')) return release ? [release] : [];
@@ -27,7 +29,7 @@ function server({ existing = false, draft = false, wrongTag = false, wrongAsset 
       if (uploadFails) throw new Error('upload failed');
       const id = stored.size + 1; stored.set(id, body); return { id };
     }
-    if (method === 'POST' && path.endsWith('/git/refs')) return ref = { object: { type: 'commit', sha: body.sha } };
+    if (method === 'POST' && path.endsWith('/git/refs')) return ref = { object: { type: 'tag', sha: body.sha } };
     if (method === 'POST' && path.endsWith('/releases')) return release = { id: 7, ...body, assets: [] };
     if (method === 'PATCH') return release = { ...release, ...body };
     throw new Error(`Unexpected API call ${method} ${path}`);
@@ -36,9 +38,12 @@ function server({ existing = false, draft = false, wrongTag = false, wrongAsset 
 }
 const publish = fake => publishRelease({ manifest, assets, notes: '- Initial release.', api: fake.api });
 
-test('creates exact-SHA tag, verified draft assets and then publishes', async () => {
+test('creates exact-SHA annotated tag, verified draft assets and then publishes', async () => {
   const fake = server(); await publish(fake);
-  assert.equal(fake.calls.find(call => call.path.endsWith('/git/refs')).body.sha, manifest.sha);
+  assert.deepEqual(fake.calls.find(call => call.path.endsWith('/git/tags')).body,
+    { tag: 'v0.1.0', message: 'Release v0.1.0', object: manifest.sha, type: 'commit',
+      tagger: { name: 'github-actions[bot]', email: '41898282+github-actions[bot]@users.noreply.github.com' } });
+  assert.deepEqual(fake.calls.find(call => call.path.endsWith('/git/refs')).body, { ref: 'refs/tags/v0.1.0', sha: tagSha });
   assert.equal(fake.calls.filter(call => call.path.startsWith('https://uploads.github.com/')).length, 3);
   assert.equal(fake.calls.at(-1).method, 'PATCH');
   assert.equal(fake.calls.at(-1).body.draft, false);

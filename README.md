@@ -25,10 +25,10 @@ Open Jarvis brings a controller-supervised workflow to **Codex, WorkBuddy, Claud
 
 Requires **Node.js 22+** (npm/npx included) and a client supporting the native configuration described in the [multi-platform guide (English)](docs/multi-platform.md). Live model calls require that client's sign-in and access. The default is Codex; add `--platform workbuddy`, `--platform claude-code` or `--platform cursor` for another client.
 
-Choose a published version from [GitHub Releases](https://github.com/lbtlm/open-jarvis/releases). The commands below use **0.3.0**; its download URL is available once that Release is public. Update the version, URL and filename together. If that artifact is unavailable, use a reviewed local tarball as shown below.
+Choose a published version from [GitHub Releases](https://github.com/lbtlm/open-jarvis/releases). The commands below use **0.3.1**; its download URL is available once that Release is public. Update the version, URL and filename together. If that artifact is unavailable, use a reviewed local tarball as shown below.
 
 ```sh
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis install
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis install
 ```
 
 **Codex setup in the terminal wizard:** controller and worker models, reasoning effort, Fast, and an employee starter. The starter defaults to `basic`, automatically saving office, writing, sales and general assistants for tasks within their responsibilities. Existing preferences take priority; fresh installs recommend GPT-6.2 Astra / High for the controller. Fast is separate and defaults to off. Ultra and a switch to Sol are never enabled automatically.
@@ -37,14 +37,14 @@ npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open
 <summary>pnpm alternative and reviewed local packages</summary>
 
 ```sh
-pnpm --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz dlx open-jarvis install
+pnpm --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz dlx open-jarvis install
 ```
 
 For a reviewed tarball in your current directory, use either runner:
 
 ```sh
-npx --package ./open-jarvis-0.3.0.tgz open-jarvis install
-pnpm --package=./open-jarvis-0.3.0.tgz dlx open-jarvis install
+npx --package ./open-jarvis-0.3.1.tgz open-jarvis install
+pnpm --package=./open-jarvis-0.3.1.tgz dlx open-jarvis install
 ```
 
 Both runners use the same selected platform home and shared asset root. The package is distributed through GitHub Releases, **not the npm registry**; dependencies may still come from npm, so installation is not necessarily offline. `--home` selects the native platform home. Codex retains `CODEX_HOME` and `~/.codex` defaults; shared assets use `--assets-home`, `JARVIS_HOME` or the saved binding. See the [root selection rules](docs/multi-platform.md#choose-the-asset-root). `--yes` is noninteractive and preserves existing preferences. pnpm **10.18.1** has been tested locally on Windows; see [compatibility (English)](docs/compatibility.md).
@@ -83,6 +83,8 @@ flowchart TD
   G --> H
   H -->|New reusable value| I["Owner decides what to retain"]
 ```
+
+After accepting a subagent's delivery, close the instance immediately when follow-up is complete. Use `close_agent` in Codex or the client's native release action and verify that the instance has been released. Check the main path and relevant boundaries for core changes and fixes. Run full regressions for high-risk changes or shared foundations, and reuse applicable passing checks.
 
 ### Four separate choices
 
@@ -138,9 +140,9 @@ Ordinary installation defaults to `basic` and adds only missing cards; same-ID c
 For an optional later addition, preview and save writing cards:
 
 ```sh
-npx --package ./open-jarvis-0.3.0.tgz open-jarvis employees --init --starter writing
-npx --package ./open-jarvis-0.3.0.tgz open-jarvis employees --init --starter writing --yes
-npx --package ./open-jarvis-0.3.0.tgz open-jarvis plan --employee writing-assistant --difficulty standard --skill my-writing-skill
+npx --package ./open-jarvis-0.3.1.tgz open-jarvis employees --init --starter writing
+npx --package ./open-jarvis-0.3.1.tgz open-jarvis employees --init --starter writing --yes
+npx --package ./open-jarvis-0.3.1.tgz open-jarvis plan --employee writing-assistant --difficulty standard --skill my-writing-skill
 ```
 
 `my-writing-skill` is a placeholder skill ID. Replace it with an existing skill; a missing skill blocks the plan.
@@ -159,10 +161,10 @@ An employee card is a file asset, not a resident process. See [employee conventi
 The entries below are **command suffixes**, not standalone shell commands. Append one to the full runner prefix:
 
 ```sh
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis
 ```
 
-For every suffix, you can instead use `pnpm --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz dlx open-jarvis` as the prefix. With a reviewed local package, use `npx --package ./open-jarvis-0.3.0.tgz open-jarvis` or `pnpm --package=./open-jarvis-0.3.0.tgz dlx open-jarvis` and keep the suffix unchanged.
+For every suffix, you can instead use `pnpm --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz dlx open-jarvis` as the prefix. With a reviewed local package, use `npx --package ./open-jarvis-0.3.1.tgz open-jarvis` or `pnpm --package=./open-jarvis-0.3.1.tgz dlx open-jarvis` and keep the suffix unchanged.
 
 | Command suffix | Purpose |
 | --- | --- |
@@ -178,12 +180,12 @@ For every suffix, you can instead use `pnpm --package=https://github.com/lbtlm/o
 For example, run the static check with:
 
 ```sh
-npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis doctor
+npx --package=https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis doctor
 ```
 
 `/path/to/manifest.json` is a placeholder; replace it with the actual installation manifest.
 `--platform codex|workbuddy|claude-code|cursor` selects the adapter; `--home PATH` selects its native home; `--assets-home PATH` selects the shared personal library; `--project PATH` explicitly selects project assets; `--json` returns machine-readable output.
-Use `npx --package ./open-jarvis-0.3.0.tgz open-jarvis --help` for all options.
+Use `npx --package ./open-jarvis-0.3.1.tgz open-jarvis --help` for all options.
 `audit` and `doctor` make no live model requests and do not prove an employee has run.
 
 <a id="assets"></a>
@@ -200,7 +202,7 @@ Scores, retrospectives and statistics are not compulsory after every task. See [
 **Optional QMD installation:** default `install` does not download QMD and preserves existing QMD environments and connections. The interactive wizard offers QMD installation with npm or pnpm, an installation directory and `auto` or `cpu` device selection; it invokes the package manager only after final confirmation. Use this noninteractive command for Codex:
 
 ```sh
-npx --package https://github.com/lbtlm/open-jarvis/releases/download/v0.3.0/open-jarvis-0.3.0.tgz open-jarvis install --qmd --qmd-dir /absolute/path/to/qmd --qmd-manager npm --qmd-device auto --yes
+npx --package https://github.com/lbtlm/open-jarvis/releases/download/v0.3.1/open-jarvis-0.3.1.tgz open-jarvis install --qmd --qmd-dir /absolute/path/to/qmd --qmd-manager npm --qmd-device auto --yes
 ```
 
 Replace the package and absolute directory paths; `--qmd-manager pnpm` is also supported. This installs the engine and platform native packages. It does not download models, build indexes, install drivers or install the full CUDA Toolkit. Semantic retrieval needs models and an index of approved assets. GPU detection and CPU fallback follow QMD; installed packages do not prove CUDA works, and Windows may need an optional cuBLAS runtime. A QMD failure is reported as partial installation while Jarvis may remain installed. See [QMD details (English)](docs/experience.md).
@@ -215,10 +217,10 @@ Skill lookup uses the selected platform's project skills, project `.agents/skill
 Repeated `--skill-root PATH` options completely replace the default export-root list.
 
 ```sh
-npx --package ./open-jarvis-0.3.0.tgz open-jarvis export --out ./my-assets.jarvis.json.gz
-npx --package ./open-jarvis-0.3.0.tgz open-jarvis import --from ./my-assets.jarvis.json.gz
-npx --package ./open-jarvis-0.3.0.tgz open-jarvis import --from ./my-assets.jarvis.json.gz --yes
-npx --package ./open-jarvis-0.3.0.tgz open-jarvis install --models /absolute/path/to/shared-assets/models.json --yes
+npx --package ./open-jarvis-0.3.1.tgz open-jarvis export --out ./my-assets.jarvis.json.gz
+npx --package ./open-jarvis-0.3.1.tgz open-jarvis import --from ./my-assets.jarvis.json.gz
+npx --package ./open-jarvis-0.3.1.tgz open-jarvis import --from ./my-assets.jarvis.json.gz --yes
+npx --package ./open-jarvis-0.3.1.tgz open-jarvis install --models /absolute/path/to/shared-assets/models.json --yes
 ```
 
 For project assets, explicitly pass `--project` on both source export and destination import, using each machine's project path.

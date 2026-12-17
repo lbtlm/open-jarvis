@@ -10,7 +10,7 @@ export const profiles = Object.freeze({
 export const roleKeys = Object.freeze(Object.keys(profiles).filter(key => key !== 'controller'));
 export const defaultModels = Object.freeze(Object.fromEntries(Object.entries(profiles)
   .map(([key, { model, effort }]) => [key, Object.freeze({ model, effort })])));
-export const recommendedModels = Object.freeze(['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6-luna', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-6.1-terra', 'gpt-6.3-astra']);
+export const recommendedModels = Object.freeze(['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6-luna', 'gpt-6.3-astra']);
 export const effortNames = Object.freeze(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra']);
 export function supportedEfforts(model) {
   if (model === 'gpt-6-luna') return ['low', 'medium', 'high', 'xhigh', 'max'];
